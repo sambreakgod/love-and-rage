@@ -4,7 +4,7 @@ var packed=false
 var changed={}
 var drag=-1
 var cursor=Vector2.ZERO
-const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower","Trolley","Cereal","Scanner","List","Banana","Tannoy","Receipt","Menu","Chips","Burger","Phone","Bell","Cake","Bill","Case","Gnome","Gates","Pillow","Headphones","Seat","Quiz","Sunbed","Towel","Juice","Parasol","Flamingo","Ball","Radio"]
+const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower","Trolley","Cereal","Scanner","List","Banana","Tannoy","Receipt","Menu","Chips","Burger","Phone","Bell","Cake","Bill","Case","Gnome","Gates","Pillow","Headphones","Seat","Quiz","Sunbed","Towel","Juice","Parasol","Flamingo","Ball","Radio","Tent","Boots","Fire","Marshmallow","Guitar","Lantern","Map","Pudding","Gravy","Gift","Sprout","Cracker","Crown","Roasties","Cake","Keith","Speaker","Mic","Bouquet","Camera","Confetti","Sofa","Manual","Shelf","Screws","Pencil","Lamp","Tape"]
 const coords=[
 [135,204,275,610,479,610,207,443,549,746,134,339,608,217],
 [121,173,249,609,432,618,554,745,601,236,129,744,119,344],
@@ -13,7 +13,11 @@ const coords=[
 [176,570,109,319,560,531,600,296,368,593,115,151,528,714],
 [111,292,117,554,317,552,594,296,584,704,523,541,273,712],
 [165,599,559,592,119,173,328,700,593,192,572,393,133,378],
-[152,565,356,700,555,621,571,217,119,267,361,533,602,402]]
+[152,565,356,700,555,621,571,217,119,267,361,533,602,402],
+[135,351,134,645,345,604,547,675,598,375,125,157,587,158],
+[150,553,355,558,587,252,521,554,559,718,128,304,257,715],
+[138,557,359,576,588,296,552,554,119,287,207,717,490,710],
+[158,514,367,594,578,336,570,629,174,714,110,251,388,736]]
 func pos(i):
 	if room==3 and i==2 and changed.has(23): return v(337,702)
 	return v(coords[room][i*2],coords[room][i*2+1])
@@ -27,7 +31,11 @@ func hit(p):
 			best=i
 	return best
 func _draw():
-	if room==6: airport()
+	if room==10: wedding()
+	elif room==11: furniture()
+	elif room==8: campsite()
+	elif room==9: christmas()
+	elif room==6: airport()
 	elif room==7: resort()
 	elif room==4: market()
 	elif room==5: diner()
@@ -61,6 +69,14 @@ func _draw():
 			47: item.extra=changed.get(45)==62
 			49: item.extra=changed.get(50)==70
 			51: item.extra=changed.get(52)==71
+			56: item.extra=changed.get(57)==79
+			59: item.extra=changed.get(59)==80
+			63: item.extra=changed.get(64)==88
+			65: item.extra=changed.get(66)==89
+			70,71: item.extra=changed.get(71)==97
+			72: item.extra=changed.get(73)==98
+			77,78: item.extra=changed.get(78)==106
+			79: item.extra=changed.get(80)==107
 		item.id=id
 		item.on=on
 		item.queue_redraw()
@@ -204,3 +220,102 @@ func resort():
 	if packed:
 		oval(460,724,47,12,"#e9a44d")
 		gnome(460,673,.63)
+
+func campsite():
+	draw_rect(Rect2(0,0,720,800),Color("#393060"))
+	oval(334,153,54,54,"#ffefa5")
+	oval(353,140,47,47,"#393060")
+	for j in 28:
+		star(17+(j*167)%680,105+(j*57)%172,5+j%6,W,4,.32,0)
+	poly([0,280,70,232,144,275,236,194,362,299,503,179,654,264,720,213,720,480,0,480],"#656292",4)
+	for j in 10:
+		var x=10+j*80
+		var y=256+int(sin(j*7)*51)
+		poly([x,y,x-48,y+102,x-27,y+102,x-75,439,x+75,439,x+27,y+102,x+48,y+102],"#164955",4)
+	box(360,618,726,386,"#417d67",0)
+	oval(350,621,349,159,"#8da35e")
+	oval(350,631,265,114,"#d0a465")
+	for i in 17:
+		oval(346+115*cos(i*TAU/17),632+43*sin(i*TAU/17),21,15,"#81778a",4)
+	for i in range(9):
+		var x=26+81*i
+		line([x-10,783,x-17,760,x,772,x+6,751],K,5)
+
+func christmas():
+	draw_rect(Rect2(0,0,720,800),Color("#196254"))
+	for i in 18: box(i*42,244,12,490,"#22735c",0,0)
+	box(360,257,264,310,"#f6b667",14)
+	box(360,248,235,270,"#39487a",10)
+	for i in 35: oval(252+i*41%218,134+i*47%233,4,4,W)
+	line([360,118,360,373],W,11)
+	line([253,221,470,221],W,11)
+	for x in [119,602]:
+		poly([x,122,x-99,309,x-67,309,x-115,444,x+115,444,x+67,309,x+99,309],G)
+		star(x,137,39)
+		for j in 7: oval(x+sin(j*13)*44,206+j*33,13,13,[R,Y,B][j%3],3)
+	line([0,107,180,167,360,116,540,167,720,107],K,6)
+	for i in 16: oval(24+45*i,128+abs(sin(i*PI/8+.2))*46,10,14,[Y,R,B,W][i%4],3)
+	box(360,623,732,369,"#c5394f",22)
+	for j in 11: box(j*73,629,21,342,"#e95361",0,0)
+	box(360,550,730,152,"#fff0ca",0)
+	oval(147,586,108,33,W,5)
+	oval(261,730,102,53,W,5)
+	# Gran and Uncle Len peer over the ends of the table.
+	for x in [52,668]:
+		var gran=x==52
+		var skin="#fca86a" if gran else "#b76746"
+		oval(x,391,46,49,skin,5)
+		if gran:
+			for i in 5: oval(x-36+i*18,349+abs(i-2)*6,15,15,W,3)
+		else:
+			poly([x-42,361,x-42,325,x-19,342,x,318,x+20,342,x+42,325,x+42,361],R,4)
+		for side in [-1,1]:
+			oval(x+side*18,389,15,16,W,4)
+			oval(x+side*18+(5 if gran else -5),392,6,8,K)
+		if changed.has(64) or changed.has(67):
+			oval(x,419,9,12,K)
+		else: line([x-11,414,x,419,x+11,414],K,4)
+
+func wedding():
+	draw_rect(Rect2(0,0,720,800),Color("#f8b6cf"))
+	for x in range(0,721,60): box(x,222,24,444,"#ffccda",0,0)
+	box(360,306,413,425,W,193,7)
+	box(360,318,345,380,"#8ed6d4",163,5)
+	for i in 13:
+		var x=360+193*cos(i*PI/12)
+		var y=281-157*sin(i*PI/12)
+		oval(x,y,26,21,G,4,i*.3)
+		oval(x,y,17,17,R if i%2 else W,4)
+		oval(x,y,7,7,Y)
+	for x in [51,669]:
+		line([x,0,x,143],K,5)
+		oval(x,156,33,34,Y,5)
+		star(x,156,27,W,4,.34,0)
+	box(360,635,734,403,"#da755e",5)
+	for x in range(0,721,80): line([x,441,x,799],"#a75654",4)
+	box(360,526,734,182,"#a56199",36)
+	box(360,507,734,145,W,32)
+	for x in range(45,721,90): oval(x,573,45,27,W,4)
+	for x in [139,361,554]: oval(x,590,89,21,"#e8b8c9",3)
+	for i in 36:
+		var x=17+(i*43)%688
+		var y=622+(i*71)%165
+		line([x,y,x+7,y+sin(i)*9],[Y,B,W,R][i%4],6)
+
+func furniture():
+	draw_rect(Rect2(0,0,720,800),Color("#b3d8cf"))
+	box(360,626,726,359,"#edba7d",1)
+	for y in range(471,800,54): line([0,y,720,y],"#ca8857",4)
+	for i in 7:
+		var x=55+i*103
+		line([x,0,x,445],"#8dbfb9",4)
+	box(360,146,357,75,"#24514e",13)
+	label("FOLD & FUSS",360,146,40,W)
+	box(594,146,109,77,Y,11)
+	label("£39",594,146,34)
+	oval(367,637,310,139,"#f3876b",6)
+	oval(367,637,281,112,"#ffb080",4)
+	box(381,592,230,161,"#b78355",11)
+	box(381,571,230,147,"#e6bc84",11)
+	line([382,501,382,639],"#af794f",17)
+	poly([25,708,86,708,86,684,132,724,86,763,86,738,25,738],W,4)
