@@ -3,9 +3,16 @@
 [resource]
 script=ExtResource("1")
 personalities = [
-["Clean Freak","Mess is a crime", [3,4,9,12,13,21,27,28,29,30], "I JUST tidied that!"],
-["Football Fanatic","Match day is sacred", [0,1,5,7,10,20,31,34], "That's a straight red!"],
-["Sleepyhead","Silence is golden", [2,5,6,15,18,19,33,35], "I was mid-dream!"]]
+["Clean Freak","Mess is a crime",[3,4,9,12,13,21,27,28,29,30],"I JUST tidied that!",[4,21],"The laundry has unionised!"],
+["Football Fanatic","Match day is sacred",[0,1,5,7,10,20,31,34],"That's a straight red!",[7,0],"VAR! Check the sofa!"],
+["Sleepyhead","Silence is golden",[2,5,6,15,18,19,33,35],"I was mid-dream!",[23,25],"Snooze the entire planet!"],
+["Influencer","Keep the shot spotless",[3,4,6,9,12,21,29],"I was LIVE!",[6,3],"My grid is in ruins!"],
+["Gym Obsessive","Count every rep and snack",[2,8,11,13,14,29],"That was my protein!",[13,11],"My macros have left the chat!"],
+["Gamer","Never interrupt a match",[0,1,5,6,19,25,31],"I can't pause online!",[5,1],"Unplug my ears, please!"],
+["Foodie","Respect the last bite",[8,10,11,14,16,17],"That needed a garnish!",[14,11],"Call the flavour police!"],
+["Hippie","Keep the peace and save water",[5,15,19,28,32,33],"My aura just flinched!",[33,32],"Even my crystals need a lie down!"],
+["Perfectionist","Everything has its place",[3,9,17,21,24,30],"That's three degrees off!",[9,17],"Fetch my emergency ruler!"],
+["Fashion Obsessed","Protect the outfit",[4,14,21,29,30,32],"That was dry clean only!",[29,21],"The catwalk is cancelled!"]]
 actions = [
 ["Change channel",16,"That was the final!"],["Hide remote",18,"Check the sofa. Again."],["Crunch loudly",13,"Chew in lowercase!"],["Move cushion",14,"It's north-facing now."],["Scatter socks",17,"They can walk now."],["Play bad music",16,"Is that a kazoo?"],["Flash lamp",12,"Indoor lightning?"],["Spoil the score",19,"You absolute VAR!"],["Chew on repeat",20,"In surround sound?!"],
 ["Open cupboard",14,"Mind my forehead!"],["Make weak tea",16,"That's beige water."],["Eat last biscuit",17,"I saved that one!"],["Abandon dishes",16,"The sink is RIGHT THERE."],["Chill empty carton",15,"A pint of fresh air."],["Ketchup on cake",18,"Bake Off is cancelled."],["Bang pans",15,"Big Ben, is that you?"],["Dunk to disaster",19,"Biscuit soup. Lovely."],["Stack plates badly",18,"Structural nightmare."],

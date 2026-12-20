@@ -1,4 +1,5 @@
 extends "res://ink.gd"
+var profile=-1
 var girl=false
 var mood=0
 var outfit=0
@@ -84,3 +85,46 @@ func _draw():
 	if a>=3:
 		for j in 3:
 			oval(179+j*15+sin(phase*7+j)*5,-45-j*21+sin(phase*8-j)*10,11+j*6,11+j*6,W,4)
+	accessory()
+
+func accessory():
+	match profile:
+		0:
+			for i in 3: star(-140+18*i,-104-i%2*22,13,W,4,.33,3)
+		1:
+			line([-92,132,-34,155,34,155,92,132],K,35)
+			line([-92,132,-34,155,34,155,92,132],R,24)
+			for x in [-24,24]: line([x,145,x,165],W,10)
+		2:
+			box(0,-104,165,57,"#ab89f5",28,6)
+			label("Z z z",0,-104,35,W)
+		3:
+			box(-100,-103,79,62,R,19,6)
+			poly([-116,-80,-113,-60,-91,-80],R,4)
+			oval(-110,-109,12,12,W)
+			oval(-90,-109,12,12,W)
+			poly([-122,-108,-78,-108,-100,-85],W,0)
+		4:
+			box(0,-88,285,47,G,19,6)
+			line([-130,-89,130,-89],W,7)
+		5:
+			draw_arc(v(0,18),170,PI,TAU,44,Color(K),25,true)
+			draw_arc(v(0,18),170,PI,TAU,44,Color(B),12,true)
+			for side in [-1,1]: box(side*159,26,52,93,"#9469fa",22,7)
+			line([157,56,130,94,83,94],K,9)
+			box(82,94,39,24,B,12,5)
+		6:
+			for x in [-51,0,51]: oval(x,-161,42,41,W,5)
+			box(0,-124,157,55,W,12,5)
+			line([-49,-130,49,-130],"#e8cba8",6)
+		7:
+			for i in 6:
+				oval(-101+28*cos(i*PI/3),-99+28*sin(i*PI/3),17,17,W,4)
+			oval(-101,-99,19,19,Y,4)
+		8:
+			for side in [-1,1]: draw_arc(v(side*59,18),51,0,TAU,40,Color(K),8,true)
+			line([-9,12,9,12],K,7)
+		9:
+			for side in [-1,1]:
+				poly([side*12,-91,side*76,-123,side*108,-69,side*75,-50,side*12,-65],"#ff559d",6)
+			oval(0,-79,23,23,Y,5)

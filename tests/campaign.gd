@@ -47,4 +47,30 @@ func run():
 	if game.history!=[32,34] or game.goal!=2:
 		quit(1)
 		return
+	game.activate("mode2")
+	for person in game.rules.personalities.size():
+		game.persona=person
+		var profile=game.rules.personalities[person]
+		var before=game.data.coins
+		for gender in 2:
+			game.activate("sex"+str(gender))
+			game.start()
+			var expected=game.rules.secret_bonus
+			for id in profile[4]:
+				var base=game.holds.find_key(id) if id in game.holds.values() else id
+				game.location=int(id/9)
+				game.prank(base%9,id!=base or id==1)
+				expected+=game.rules.actions[id][1]+(8 if id in profile[2] else 0)
+			if game.rage!=expected or game.reaction!=profile[5] or game.data.coins!=before+10:
+				printerr("Incorrect weakness for ",profile[0],game.history,game.rage," expected ",expected,game.reaction,game.data.coins,before)
+				quit(1)
+				return
+			game.rage=65
+			game.stage=3
+			game.prank(0,false)
+		game.activate("next")
+		if game.persona!=(person+1)%game.rules.personalities.size():
+			quit(1)
+			return
+	print(game.data.secrets.size()," secrets tested with both partners")
 	quit(0 if played.size()==game.rules.actions.size() else 1)
