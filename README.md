@@ -1,12 +1,18 @@
 # Last Nerve
 
-A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 12 campaign levels, 10 personalities, 4 rooms, 36 pranks, 7 hidden combos and 10 secret weaknesses.
+A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 16 campaign levels, 10 personalities, 6 locations, 54 pranks, 11 hidden combos and 10 secret weaknesses.
 
 ## Play
 
 Choose Play → Campaign → First offence. Select a partner, then tap sparkling objects. Try changing the TV channel and dragging the remote to the star cushion. Hold objects for about half a second for alternate pranks. Swipe across empty space or tap the arrows to change rooms. Mouse clicks and drags work too.
 
 Follow the current objective and fill the rage bar before your partner cools down. Use fewer moves for more stars. The pause button offers restart, instructions and menu access. Coins, outfits, medals, personal bests and campaign progress are local to your browser profile and site. Clearing site storage resets them.
+
+## Outings
+
+Choose Play → Campaign → Outings → Try in Sandbox to visit the supermarket anytime. Tap the shopping list, then drag the cereal box to the trolley. Go right to the restaurant, read the menu and drag the chips to the burger. The Handbook has an Outings page for all four new combos.
+
+Finish level 12 to unlock the first outing in Campaign. On levels 13 and 15, distract your partner before attempting the second step. Use Call aisle 3 at the supermarket or Call waiter at the restaurant. The distraction covers two pranks within five seconds. Each correct step gives you ten seconds to complete the next one.
 
 ## Sneaking and counterattacks
 

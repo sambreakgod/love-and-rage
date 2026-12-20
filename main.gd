@@ -24,9 +24,13 @@ var copied=false
 var active_watch:
 	get: return mode not in [2,8]
 
-const rooms=["Living room","Kitchen","Bedroom","Bathroom"]
-const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35}
-const drops={1:3,11:1,31:5}
+const rooms=["Living room","Kitchen","Bedroom","Bathroom","Supermarket","Restaurant"]
+var outings=false
+const DISTRACTIONS=["Ring bell","Ring bell","Ring bell","Ring bell","Call aisle 3","Call waiter"]
+const SNEAK_STEPS={2:1,12:43,14:52}
+var sandbox_start=0
+const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35,37:43,40:44,46:52,48:53}
+const drops={1:3,11:1,31:5,37:0,40:2,46:2,48:5}
 var secret_used=false
 var data={"secrets":[],"coins":0,"stars":{},"found":[],"skins":[0],"skin":0,"sound":true,"girl":false,"record":{}}
 var screen="home"
@@ -125,7 +129,7 @@ func _process(dt):
 func tick_round(dt):
 	if watch.window>0 and watch.window<=1.5 and !returning:
 		returning=true
-		reaction="Hang on... nobody’s there!"
+		reaction="Hang on... what are you up to?"
 		beep(480,.12,.65)
 	if mode!=6 and search_at>0 and elapsed>=search_at and watch.window==0 and watch.incoming==0:
 		search_at=0
@@ -176,7 +180,7 @@ func tactic():
 			beep(490,.18,2.)
 		"bell":
 			returning=false
-			reaction="Who’s at the door?"
+			reaction="Free samples? Where?!" if location==4 else "We didn’t order that!" if location==5 else "Who’s at the door?"
 			tip="Two safe pranks before they return!"
 			beep(720,.48,.75)
 
@@ -187,7 +191,7 @@ func caught_in_act(id):
 	var status=watch.attempt(id,used.get(id,0),off_side)
 	match status:
 		"incoming": reaction="Dodge the pillow!"
-		"guarded": reaction="I'm guarding that! Ring the bell."
+		"guarded": reaction="I'm guarding that! Distract me first."
 		"caught":
 			tip="Dodge or lose 15 rage!"
 			reaction="CAUGHT! Pillow incoming!"
@@ -304,12 +308,18 @@ func panel():
 			else: label(rooms[location]+"  /  "+("Daily" if mode==3 else rules.levels[level][0]),cx,y+358,24)
 			button("Start",cx,y+585,480,100,"start",G,48)
 		"levels":
-			for i in rules.levels.size():
+			button("Home" if outings else "Outings",cx+233,y,150,61,"places",B,23)
+			var start_index=12 if outings else 0
+			for i in range(start_index,12 if !outings else rules.levels.size()):
 				var x=cx-147+i%2*294
-				var yy=y+111+int(i/2)*99
+				var yy=y+111+int((i-start_index)/2)*99
 				var open=i<=data.stars.size()
 				button(str(i+1)+". "+rules.levels[i][0] if open else str(i+1)+"   Locked",x,yy,276,78,"lv"+str(i) if open else "locked",G if open else "#e0ccbd",25)
 				for j in int(data.stars.get(str(i),0)): star(x-26+j*26,yy+37,14)
+			if outings:
+				label("Supermarket   /   Restaurant",cx,y+342,31)
+				label("Finish level 12 to unlock outings." if data.stars.size()<12 else "Complete the timed prank chains!",cx,y+405,25)
+				button("Try in Sandbox",cx,y+545,444,88,"outing_demo",G)
 		"lost","pass":
 			label(verdict,cx,y+168,34,K,0,0,0,560)
 			label("Pass to player 2" if screen=="pass" else "So close. So suspicious.",cx,y+252,28)
@@ -344,15 +354,17 @@ func panel():
 				label(clue,cx+131,row,20,K,0,0,0,322)
 		"book":
 			button("Secrets",cx+233,y,142,61,"secrets",B,23)
-			label("Combo medals   %d / %d"%[data.found.size(),rules.combos.size()],cx,y+79,29)
-			for i in rules.combos.size():
+			label("Medals   %d / %d"%[data.found.size(),rules.combos.size()],cx-111,y+79,26)
+			button("Home" if outings else "Outings",cx+190,y+79,169,54,"places",Y,22)
+			var start_index=7 if outings else 0
+			for i in range(start_index,rules.combos.size() if outings else 7):
 				var combo=rules.combos[i]
 				var found=i in data.found
-				star(cx-260,y+146+i*78,30,Y if found else "#d6bfae")
-				label(combo[0] if found else "???",cx+22,y+130+i*78,29)
+				star(cx-260,y+146+(i-start_index)*78,30,Y if found else "#d6bfae")
+				label(combo[0] if found else "???",cx+22,y+130+(i-start_index)*78,29)
 				var hint=""
 				for j in combo[1]: hint+=(" + " if hint else "")+(rules.actions[j][0] if found or !hint else "?")
-				label(hint,cx+22,y+162+i*78,22,K,0,0,0,480)
+				label(hint,cx+22,y+162+(i-start_index)*78,22,K,0,0,0,480)
 		"shop":
 			show_person(partner,cx,y+195,.53,data.girl,0)
 			label("%d coins"%data.coins,cx,y+373,28)
@@ -389,7 +401,8 @@ func game():
 	if mode==0: objective+="   /   %d of %d moves"%[moves,rules.levels[level][4]]
 	if goal<plan.size():
 		objective="%d/%d  "%[goal+1,plan.size()]+action_hint(plan[goal])
-		if mode==0 and level==2 and goal==2 and watch.window==0: objective="Ring bell before hiding remote"
+		if mode==0 and SNEAK_STEPS.get(level)==plan[goal] and watch.window==0:
+				objective=DISTRACTIONS[int(plan[goal]/9)]+" for cover"
 		if deadline>0: objective+="  %.1fs"%max(0.,deadline-elapsed)
 	if mode==4: objective="%d / 5 distinct tricks without getting caught"%used.size()
 	if mode==5: objective="Player %d    /    %.1fs    /    Race to 100%%"%[player,elapsed]
@@ -426,18 +439,18 @@ func game():
 	button("<",x-258,yy,88,68,"left")
 	button(">",x+258,yy,88,68,"right")
 	if active_watch:
-		var text="Ring bell"
+		var text=DISTRACTIONS[location]
 		var colour=G
 		if watch.incoming>0:
 			text="DODGE!"
 			colour=R
 		elif mode==6: text="Wait for it..."
 		elif watch.cooldown>0:
-			text="Bell in %.1fs"%watch.cooldown
+			text="Ready in %.1fs"%watch.cooldown
 			colour=W
 		button(text,x,yy,343,74,"tactic",colour)
 	else:
-		for i in rooms.size(): oval(x+(i-1.5)*42,yy,12,12,G if i==location else W,4)
+		for i in rooms.size(): oval(x+(i-(rooms.size()-1)*.5)*42,yy,12,12,G if i==location else W,4)
 func overlay():
 	if screen not in ["run","boom"]: return
 	var p=space.position+v(360,53)
@@ -520,6 +533,10 @@ func action_hint(id):
 	if id==1: what="Drag remote to cushion"
 	elif id==16: what="Drag biscuit to tea"
 	elif id==34: what="Drag duck to suds"
+	elif id==43: what="Drag cereal to trolley"
+	elif id==44: what="Drag banana to scanner"
+	elif id==52: what="Drag chips to burger"
+	elif id==53: what="Drag phone to cake"
 	elif id in holds.values(): what="Hold "+space.names[int(id/9)*7+holds.find_key(id)%9]
 	return rooms[int(id/9)]+"  /  "+what
 func start(second_turn=false):
@@ -534,6 +551,7 @@ func start(second_turn=false):
 	partner.z_index=0
 	if mode==0: location=rules.levels[level][1]
 	elif mode==3: location=day%rooms.size()
+	elif mode==2: location=sandbox_start
 	else: location=0
 	rage=0
 	stage=0
@@ -558,13 +576,13 @@ func start(second_turn=false):
 	space.changed.clear()
 	space.queue_redraw()
 	reaction="What a lovely quiet day."
-	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds"][location]
+	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds","Bin list, then drag cereal to trolley","Tap menu, then drag chips to burger"][location]
 	if mode==8:
 		reaction=rules.personalities[persona][1]
 		tip="Clue: "+rules.actions[last_nerve][2]
 	if active_watch and !plan: tip="Amber? Ring the bell. Red? Dodge!"
 	if mode==6: tip="Tap DODGE when the pillow appears!"
-	if plan.size()>0: tip="Follow the steps above. Ring the bell for cover."
+	if plan.size()>0: tip="Follow the steps above. "+DISTRACTIONS[location]+" for cover."
 func record_key():
 	return str(mode)+"-"+str(level if mode==0 else day if mode==3 else persona)
 func prank(i,alt):
@@ -586,9 +604,9 @@ func prank(i,alt):
 			reaction="Nope! Try again."
 			tip=action_hint(last_nerve) if moves==2 else "Clue: "+rules.actions[last_nerve][2]
 		return
-	if mode==0 and level==2 and goal==2 and id==1 and watch.window==0:
-		reaction="I’m watching that remote!"
-		tip="Ring the bell, then hide the remote!"
+	if mode==0 and goal<plan.size() and plan[goal]==id and SNEAK_STEPS.get(level)==id and watch.window==0:
+		reaction="I’m watching you!"
+		tip=DISTRACTIONS[location]+" first, then "+rules.actions[id][0].to_lower()
 		return
 	if caught_in_act(id): return
 	if search_at==0: search_at=elapsed+maxf(7.,14.-stage*1.5)
@@ -598,14 +616,14 @@ func prank(i,alt):
 	var gain=int((action[1]+(8 if weak else 0))/(1+used.get(id,0)*1.5))
 	used[id]=used.get(id,0)+1
 	history.append(id)
-	space.changed[location*7+i]=true
+	space.changed[location*7+i]=id
 	space.queue_redraw()
 	moves+=1
 	idle=0
 	reaction=profile[3] if weak and moves%2==0 else action[2]
 	if goal<plan.size() and id==plan[goal]:
 		goal+=1
-		if mode==7 or (mode==0 and level in PLANS):
+		if mode==7 or (mode==0 and (level in PLANS or level>=12)):
 			deadline=elapsed+10 if goal<plan.size() else 0.
 	elif deadline>0:
 		goal=0
@@ -639,6 +657,7 @@ func prank(i,alt):
 	rage=min(100.,rage+gain)
 	stage=clampi(ceili(rage/20)-1,0,4)
 	if combo_name or secret: beep(390,.33,3.)
+	elif id in [38,44,49]: beep(1030,.15,1.04)
 	elif id in [31,34]: beep(1250,.24,.32)
 	elif id in [19,25]: beep(760,.45,.22)
 	elif id in [22,26]: beep(110,.65,.3)
@@ -684,6 +703,11 @@ func finish():
 func activate(key):
 	beep(550)
 	match key:
+		"places": outings=!outings
+		"outing_demo":
+			mode=2
+			sandbox_start=4
+			start()
 		"tactic": tactic()
 		"second": start(true)
 		"share":
@@ -705,12 +729,14 @@ func activate(key):
 		"left","right":
 			location=posmod(location+(1 if key=="right" else -1),rooms.size())
 			space.queue_redraw()
-			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll"][location]
+			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll","Tap scanner, then drag banana to it","Tap phone, then drag it to cake"][location]
 		"locked": pass
 		_:
 			var n=key.trim_prefix("lv").to_int() if key.begins_with("lv") else key.right(1).to_int()
 			if key.begins_with("mode"):
 				mode=n
+				sandbox_start=0
+				outings=mode==0 and data.stars.size()>=12
 				screen="levels" if !mode else "select"
 				if mode==3:
 					location=day%rooms.size()

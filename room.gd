@@ -3,12 +3,14 @@ var room=0
 var changed={}
 var drag=-1
 var cursor=Vector2.ZERO
-const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower"]
+const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower","Trolley","Cereal","Scanner","List","Banana","Tannoy","Receipt","Menu","Chips","Burger","Phone","Bell","Cake","Bill"]
 const coords=[
 [135,204,275,610,479,610,207,443,549,746,134,339,608,217],
 [121,173,249,609,432,618,554,745,601,236,129,744,119,344],
 [346,515,111,346,602,266,537,729,180,724,140,174,186,456],
-[132,586,104,337,589,369,572,694,292,525,447,526,151,166]]
+[132,586,104,337,589,369,572,694,292,525,447,526,151,166],
+[176,570,109,319,560,531,600,296,368,593,115,151,528,714],
+[111,292,117,554,317,552,594,296,584,704,523,541,273,712]]
 func pos(i):
 	if room==3 and i==2 and changed.has(23): return v(337,702)
 	return v(coords[room][i*2],coords[room][i*2+1])
@@ -22,7 +24,9 @@ func hit(p):
 			best=i
 	return best
 func _draw():
-	if room==3: bathroom()
+	if room==4: market()
+	elif room==5: diner()
+	elif room==3: bathroom()
 	else: household()
 	for i in 7:
 		if i==drag: continue
@@ -41,6 +45,12 @@ func _draw():
 				14: item.position.y+=40
 				18: item.rotation=.42
 				2,9: item.modulate.a=.55
+		item.extra=false
+		match id:
+			28: item.extra=changed.get(29)==43
+			30: item.extra=changed.get(32)==44
+			36,37: item.extra=changed.get(36)==52
+			40: item.extra=changed.get(38)==53
 		item.id=id
 		item.on=on
 		item.queue_redraw()
@@ -100,3 +110,48 @@ func bathroom():
 	if changed.has(26):
 		for i in 14:
 			oval(217+i*23,462-abs(sin(i*2.))*28,24,26,W,3)
+
+func market():
+	draw_rect(Rect2(0,0,720,800),Color("#87dcce"))
+	for row in 4:
+		for col in 6:
+			box(60+col*120,450+row*102,119,101,"#ffedc7" if (row+col)%2 else "#e5d3a5",1,0)
+	box(360,305,712,262,"#217789",5)
+	for row in 3:
+		for col in 15:
+			var x=32+col*47
+			var y=222+row*82
+			var c=["#fa8672",Y,"#80e591","#ba99fa"][int(col/3+row)%4]
+			box(x,y,39,63,c,7,3)
+			box(x,y,35,24,W,2,0)
+			oval(x,y,9,9,c)
+		box(360,253+row*82,716,14,W,2,3)
+	box(359,129,292,70,R,16)
+	label("SAVE • SAVE",359,128,35,W,4)
+	box(573,613,247,171,"#289698")
+	box(571,571,267,45,"#88e1d9")
+	box(599,295,154,205,Y,10)
+	if changed.get(32)==44:
+		label("BEEP!",408,462,35,Y,6,2,-.12)
+
+func diner():
+	draw_rect(Rect2(0,0,720,800),Color("#703654"))
+	for i in 12: box(i*64,288,29,400,"#91445e",0,0)
+	box(360,252,347,319,"#fdb153",80)
+	box(360,252,319,291,"#393966",70)
+	oval(450,171,36,36,W)
+	for i in 6:
+		box(236+i*49,351,46,105+i%3*46,K,3,0)
+		star(249+i*43,158+i%3*37,8,Y,4,.4,0)
+	for x in [108,612]:
+		line([x,0,x,125],K,10)
+		oval(x,157,39,36,W,4)
+		poly([x-67,159,x-33,107,x+33,107,x+67,159],Y,5)
+	box(360,470,735,207,"#ee5364",50)
+	for x in range(30,720,60): oval(x,405,7,7,"#af364e")
+	box(360,646,745,329,"#fff3d2",58)
+	for i in 10:
+		draw_rect(Rect2(i*76,486,38,314),Color("ee445438"))
+	for i in 4:
+		draw_rect(Rect2(0,509+i*76,720,38),Color("ee445438"))
+	for x in [116,317,523]: oval(x,584,89,38,W,5)

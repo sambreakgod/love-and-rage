@@ -2,9 +2,9 @@
 
 ## How a round works
 
-The player can choose either partner with any of the ten profiles. Campaign assigns the profile per level. Speed Rage records the fastest finish, Sandbox removes cooling and defences, and Daily Challenge cycles through forty room and profile pairs using the UTC day at launch. You can leave the starting room in every mode. Sandbox rounds restart from the results screen.
+The player can choose either partner with any of the ten profiles. Campaign assigns the profile per level. Speed Rage records the fastest finish, Sandbox removes cooling and defences, and Daily Challenge cycles through sixty location and profile pairs using the UTC day at launch. You can leave the starting room in every mode. Sandbox rounds restart from the results screen.
 
-The sparkles mark touch targets. Green dots show objects already used. Hold the TV, crisps, plates, biscuit, alarm, Zzz, duck or shower for an alternate action. Hide the remote by holding it or dragging it to the cushion. Dunk by holding the biscuit or dragging it into the tea.
+The sparkles mark touch targets. Green dots show objects already used. Hold the TV, crisps, plates, biscuit, alarm, Zzz, duck, shower, cereal, banana, chips or phone for an alternate action. Hide the remote by holding it or dragging it to the cushion. Dunk by holding the biscuit or dragging it into the tea.
 
 | Medal | Consecutive actions |
 | --- | --- |
@@ -15,8 +15,12 @@ The sparkles mark touch targets. Green dots show objects already used. Hold the 
 | Midnight Disco | Lights on → play bad music |
 | Royal Flush | Lift the toilet seat → use the last roll |
 | Bubble Trouble | Tap the suds → drag the duck to the suds or hold the duck |
+| Trolley Folly | Bin the list → drag cereal to the trolley |
+| Double Beep | Tap scanner → drag banana to scanner |
+| Chip Heist | Read menu → drag chips to burger |
+| Pics Before Puds | Tap camera phone → drag phone to cake |
 
-Changing rooms preserves combo history. A different prank breaks the sequence. Most campaign objectives allow intervening pranks. Final whistle, Biscuit rescue, Wake-up call and Date Night Disaster require the exact sequence with ten seconds between steps. If rage fills too soon it stops at 99 until you finish the steps.
+Changing rooms preserves combo history. A different prank breaks the sequence. Most campaign objectives allow intervening pranks. Final whistle, Biscuit rescue, Wake-up call, the four outings and Date Night Disaster require the exact sequence with ten seconds between steps. If rage fills too soon it stops at 99 until you finish the steps.
 
 ## Tuning
 
@@ -24,14 +28,14 @@ Edit rules.tres with Godot closed or use the Inspector. The rules.gd resource de
 
 * Each action holds a label, rage points and a reaction. Nine consecutive IDs belong to each room. The first seven map to visible slots and the last two are hold actions. Increase the second value of Change channel from 16 to 20 to make the TV more powerful.
 * Each personality holds a name, clue, list of sensitive action IDs, a pet peeve reaction, a pair of secret action IDs and a special outburst. Sensitive actions add eight points before the repeat penalty. main.gd divides by one plus 1.5 times prior uses and rounds down. Repeated actions stay less effective until restart.
-* Each combo pairs a medal name with an ordered action list. The default bonus is 23 rage. Discovery adds ten coins once. The handbook currently lays out seven rows.
-* A level stores title, starting room, personality, ordered objectives and the three-star move limit. Every two moves over par cost one star, beginning with the first extra move. One star is guaranteed on success. Wins award ten coins per star. The level grid has twelve positions.
+* Each combo pairs a medal name with an ordered action list. The default bonus is 23 rage. Discovery adds ten coins once. The handbook shows seven home combos and four outings on separate pages.
+* A level stores title, starting room, personality, ordered objectives and the three-star move limit. Every two moves over par cost one star, beginning with the first extra move. One star is guaranteed on success. Wins award ten coins per star. The first twelve levels are on the Home page and levels 13–16 are under Outings.
 
 The five mood ranges end at 20, 40, 60, 80 and 100. After five idle seconds decay starts at 1.4 points per second. In main.gd, tick_round() handles recovery, tidying, the partner’s return and pillow hits. The overlay chooses a finish based on the current personality. The partner scene draws the face, hair, fists and clothes. ink.gd supplies the drawing functions. room.gd owns coordinates and hit testing, and item.gd draws each prop. Keep these in sync when moving a target. Run the campaign test after tuning, then try gestures in the Web build. Tests use an in-memory save.
 
 ## Scope and extensions
 
-This beta focuses on four household rooms. Outings and expanded unlock trees are future content. All beta rooms and personalities are available for free play immediately. The wardrobe spends earned coins only. No ad SDK, paid packs, analytics or payment processing is connected. Keep the campaign independent of optional purchases. A future rewarded hint can reveal the next missing combo step in the handbook. Handle store entitlements separately from the editable local JSON save.
+This beta includes four household rooms, a supermarket and a restaurant. All beta rooms and personalities are available for free play immediately. The wardrobe spends earned coins only. No ad SDK, paid packs, analytics or payment processing is connected. Keep the campaign independent of optional purchases. A future rewarded hint can reveal the next missing combo step in the handbook. Handle store entitlements separately from the editable local JSON save.
 
 ## Personality secrets
 
@@ -43,4 +47,4 @@ Open Handbook → Secrets to see the first prank of each pair. Complete both pra
 
 lookout.gd tracks attention, distractions, guard timers and pillow throws. Its tick method runs only on the active round clock. Quiet actions add 35 suspicion or 12 on the side opposite the partner during a patrol. Noisy actions add 49. Each repeat adds 18 more up to 36 extra. Attention drops by five points per second. Getting caught cancels the attempt, breaks the combo and costs one star down to a minimum of one. Dodge to keep the current timed objective. A hit resets the timed chain, removes 15 rage and guards the attempted action for five seconds. Ringing the bell clears the guard.
 
-PLANS in main.gd overrides the original objectives for zero-based levels 2, 4 and 5. DATE holds the date-night sequence. Timers begin on the first correct action. Special modes append IDs 4–8 after the original four, retaining existing save keys. Couples Chaos uses the winning time for the personal best. Tests in tests/stealth.gd exercise both winning and losing paths without touching user saves.
+SNEAK_STEPS maps zero-based campaign level indices to actions that require cover. The drops dictionary maps action IDs to target slots in the same location. The room stores the most recent action ID for each changed prop so a drag can update another object, such as adding oats to the trolley. PLANS in main.gd overrides the original objectives for zero-based levels 2, 4 and 5. DATE holds the date-night sequence. Timers begin on the first correct action. Special modes append IDs 4–8 after the original four, retaining existing save keys. Couples Chaos uses the winning time for the personal best. Tests in tests/stealth.gd exercise both winning and losing paths without touching user saves.
