@@ -24,17 +24,18 @@ var copied=false
 var active_watch:
 	get: return mode not in [2,8]
 
-const rooms=["Living room","Kitchen","Bedroom","Bathroom","Supermarket","Restaurant","Airport","Holiday resort"]
-const CHAPTERS=["Home","Outings","Holiday"]
-const LEVEL_START=[0,12,16]
-const MEDAL_START=[0,7,11]
+const rooms=["Living room","Kitchen","Bedroom","Bathroom","Supermarket","Restaurant","Airport","Holiday resort","Camping trip","Christmas dinner"]
+const CHAPTERS=["Home","Outings","Holiday","Seasons"]
+const CHAPTER_ROOMS=[0,4,6,8]
+const LEVEL_START=[0,12,16,20]
+const MEDAL_START=[0,7,11,15]
 var chapter=0
 var packed=false
-const DISTRACTIONS=["Ring bell","Ring bell","Ring bell","Ring bell","Call aisle 3","Call waiter","Gate call","Ice cream!"]
-const SNEAK_STEPS={2:1,12:43,14:52,16:61,18:70}
+const DISTRACTIONS=["Ring bell","Ring bell","Ring bell","Ring bell","Call aisle 3","Call waiter","Gate call","Ice cream!","Owl call","Door knock"]
+const SNEAK_STEPS={2:1,12:43,14:52,16:61,18:70,20:79,22:88}
 var sandbox_start=0
-const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35,37:43,40:44,46:52,48:53,55:61,57:62,64:70,66:71}
-const drops={1:3,11:1,31:5,37:0,40:2,46:2,48:5,55:0,57:5,64:0,66:2}
+const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35,37:43,40:44,46:52,48:53,55:61,57:62,64:70,66:71,73:79,75:80,82:88,84:89}
+const drops={1:3,11:1,31:5,37:0,40:2,46:2,48:5,55:0,57:5,64:0,66:2,73:0,75:2,82:0,84:2}
 var secret_used=false
 var data={"secrets":[],"coins":0,"stars":{},"found":[],"skins":[0],"skin":0,"sound":true,"girl":false,"record":{}}
 var screen="home"
@@ -184,7 +185,7 @@ func tactic():
 			beep(490,.18,2.)
 		"bell":
 			returning=false
-			reaction={4:"Free samples? Where?!",5:"We didn’t order that!",6:"Is that our flight?!",7:"Two scoops, please!"}.get(location,"Who’s at the door?")
+			reaction={4:"Free samples? Where?!",5:"We didn’t order that!",6:"Is that our flight?!",7:"Two scoops, please!",8:"Was that an owl or your dad?",9:"More cousins? Where will they sit?"}.get(location,"Who’s at the door?")
 			tip="Two safe pranks before they return!"
 			beep(720,.48,.75)
 
@@ -321,7 +322,8 @@ func panel():
 				button(str(i+1)+". "+rules.levels[i][0] if open else str(i+1)+"   Locked",x,yy,276,78,"lv"+str(i) if open else "locked",G if open else "#e0ccbd",25)
 				for j in int(data.stars.get(str(i),0)): star(x-26+j*26,yy+37,14)
 			if chapter>0:
-				label("Airport   /   Holiday resort" if chapter==2 else "Supermarket   /   Restaurant",cx,y+342,31)
+				var first=CHAPTER_ROOMS[chapter]
+				label(rooms[first]+"   /   "+rooms[first+1],cx,y+342,31,K,0,0,0,580)
 				label("Finish level %d to unlock %s."%[start_index,CHAPTERS[chapter]] if data.stars.size()<start_index else "Complete the timed prank chains!",cx,y+405,25)
 				button("Try in Sandbox",cx,y+545,444,88,"outing_demo",G)
 		"lost","pass":
@@ -394,7 +396,7 @@ func game():
 		partner.gaze=clampf(patrol_x/48,-1,1)
 		if watch.incoming>0: partner.mood=maxi(stage,3)
 	button("II",x+277,y,75,72,"pause")
-	label(rooms[location],x-54,y,45,W,8,3)
+	label(rooms[location],x-54,y,45,W,8,3,0,515)
 	y+=94
 	box(x,y,628,68,K)
 	var fill=max(0.,rage*6.13)
@@ -509,6 +511,14 @@ func overlay():
 		for j in 10:
 			patch.append(center+v(0,-size*(.34 if j%2==0 else .16)).rotated(watch.incoming*5+j*PI/5))
 		effects.draw_colored_polygon(patch,Color(Y))
+	if location==8:
+		for j in 15:
+			var spark=p+v(-15+sin(j*7+elapsed*2)*48,540-fmod(elapsed*65+j*37,115.))
+			effects.draw_circle(spark,2+j%3,Color(Y))
+	if location==9 and !history.is_empty() and history.back()==85 and idle<1.6:
+		for j in 38:
+			var piece=p+v(200+sin(j*5)*idle*320,525-(350+j*11)*idle+450*idle*idle)
+			effects.draw_line(piece,piece+v(9*cos(j),12*sin(j)),Color([B,Y,R,G][j%4]),7)
 	if location==3 and space.changed.has(26):
 		for i in 24:
 			var t=fmod(elapsed*.35+i*.173,1.)
@@ -546,6 +556,11 @@ func action_hint(id):
 	elif id==62: what="Drag pillow to seat"
 	elif id==70: what="Drag towel to sunbed"
 	elif id==71: what="Drag parasol to juice"
+	elif id==79: what="Drag boots to tent"
+	elif id==80: what="Drag marshmallow to fire"
+	elif id==88: what="Drag gravy to pudding"
+	elif id==89: what="Drag sprout to gift"
+	elif id==74: what="Tap campfire"
 	elif id in holds.values(): what="Hold "+space.names[int(id/9)*7+holds.find_key(id)%9]
 	return rooms[int(id/9)]+"  /  "+what
 func start(second_turn=false):
@@ -586,7 +601,7 @@ func start(second_turn=false):
 	space.changed.clear()
 	space.queue_redraw()
 	reaction="What a lovely quiet day."
-	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds","Bin list, then drag cereal to trolley","Tap menu, then drag chips to burger","Tap case, then drag gnome to it","Tap sunbed, then drag towel to it"][location]
+	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds","Bin list, then drag cereal to trolley","Tap menu, then drag chips to burger","Tap case, then drag gnome to it","Tap sunbed, then drag towel to it","Tap tent, then drag boots to it","Tap pudding, then drag gravy to it"][location]
 	if mode==8:
 		reaction=rules.personalities[persona][1]
 		tip="Clue: "+rules.actions[last_nerve][2]
@@ -673,7 +688,8 @@ func prank(i,alt):
 	elif id in [31,34,67,68]: beep(1250,.24,.32)
 	elif id in [19,25]: beep(760,.45,.22)
 	elif id in [22,26]: beep(110,.65,.3)
-	elif id in [5,15,69]: beep(165,.38,3.4)
+	elif id==85: beep(1550,.16,.04)
+	elif id in [5,15,69,76]: beep(165,.38,3.4)
 	else: beep(220+id*20,.21,.54)
 	if mode==4:
 		if used.size()>=5: finish()
@@ -718,7 +734,7 @@ func activate(key):
 		"places": chapter=(chapter+1)%CHAPTERS.size()
 		"outing_demo":
 			mode=2
-			sandbox_start=6 if chapter==2 else 4
+			sandbox_start=CHAPTER_ROOMS[chapter]
 			start()
 		"tactic": tactic()
 		"second": start(true)
@@ -740,8 +756,10 @@ func activate(key):
 		"resume": screen="run"
 		"left","right":
 			location=posmod(location+(1 if key=="right" else -1),rooms.size())
+			if location==8: reaction="Ah, the peace and quiet!"
+			elif location==9: reaction="Best behaviour. Gran is here."
 			space.queue_redraw()
-			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll","Tap scanner, then drag banana to it","Tap phone, then drag it to cake","Tap seat, then drag pillow to it","Tap juice, then drag parasol to it"][location]
+			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll","Tap scanner, then drag banana to it","Tap phone, then drag it to cake","Tap seat, then drag pillow to it","Tap juice, then drag parasol to it","Tap fire, then drag marshmallow to it","Tap gift, then drag sprout to it"][location]
 		"locked": pass
 		_:
 			var n=key.trim_prefix("lv").to_int() if key.begins_with("lv") else key.right(1).to_int()

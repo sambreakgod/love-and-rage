@@ -106,7 +106,7 @@ func run():
 	play(8)
 	act(game.last_nerve)
 	check(game.screen=="boom" and game.stars==3,"find the last nerve")
-	for level in [12,14,16,18]:
+	for level in [12,14,16,18,20,22]:
 		game.activate("mode0")
 		game.activate("lv"+str(level))
 		game.start()
@@ -117,7 +117,7 @@ func run():
 		act(game.plan[1])
 		check(game.goal==2 and game.watch.cover==1,"distraction opens target "+str(level+1))
 	game.activate("outing_demo")
-	for source in [37,40,46,48,55,57,64,66]:
+	for source in game.drops:
 		game.start()
 		game.location=int(source/9)
 		game.space.room=game.location
@@ -129,7 +129,7 @@ func run():
 		event.pressed=false
 		event.position=game.space.to_global(game.space.pos(game.drops[source]))
 		game._input(event)
-		check(game.history==[game.holds[source]],"outing drag "+str(source))
+		check(game.history==[game.holds.get(source,source)],"outing drag "+str(source))
 	game.chapter=2
 	game.activate("outing_demo")
 	check(game.location==6 and !game.packed,"holiday shortcut starts at airport")

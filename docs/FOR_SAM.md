@@ -2,7 +2,7 @@
 
 ## How a round works
 
-The player can choose either partner with any of the ten profiles. Campaign assigns the profile per level. Speed Rage records the fastest finish, Sandbox removes cooling and defences, and Daily Challenge cycles through eighty location and profile pairs using the UTC day at launch. You can leave the starting room in every mode. Sandbox rounds restart from the results screen.
+The player can choose either partner with any of the ten profiles. Campaign assigns the profile per level. Speed Rage records the fastest finish, Sandbox removes cooling and defences, and Daily Challenge cycles through 100 location and profile pairs using the UTC day at launch. You can leave the starting room in every mode. Sandbox rounds restart from the results screen.
 
 The sparkles mark touch targets. Green dots show objects already used. Hold the TV, crisps, plates, biscuit, alarm, Zzz, duck, shower, cereal, banana, chips or phone for an alternate action. Hide the remote by holding it or dragging it to the cushion. Dunk by holding the biscuit or dragging it into the tea.
 
@@ -23,8 +23,12 @@ The sparkles mark touch targets. Green dots show objects already used. Hold the 
 | First Class Nap | Claim window seat → drag neck pillow to seat |
 | Dawn Patrol | Move sunbed → drag towel to sunbed |
 | VIP Juice | Slurp juice → drag parasol to juice |
+| Bog Standard | Zip the tent → drag muddy boots to tent |
+| Campfire Coal | Tap the campfire → drag marshmallow to fire |
+| Gravy Mistake | Claim the pudding → drag gravy to pudding |
+| Secret Sprout | Shake the present → drag sprout to present |
 
-Changing rooms preserves combo history. A different prank breaks the sequence. Most campaign objectives allow intervening pranks. Final whistle, Biscuit rescue, Wake-up call, the four outings, the four holiday levels and Date Night Disaster require the exact sequence with ten seconds between steps. If rage fills too soon it stops at 99 until you finish the steps.
+Changing rooms preserves combo history. A different prank breaks the sequence. Most campaign objectives allow intervening pranks. Final whistle, Biscuit rescue, Wake-up call, levels 13–24 and Date Night Disaster require the exact sequence with ten seconds between steps. If rage fills too soon it stops at 99 until you finish the steps.
 
 ## Tuning
 
@@ -32,14 +36,14 @@ Edit rules.tres with Godot closed or use the Inspector. The rules.gd resource de
 
 * Each action holds a label, rage points and a reaction. Nine consecutive IDs belong to each room. The first seven map to visible slots and the last two are hold actions. Increase the second value of Change channel from 16 to 20 to make the TV more powerful.
 * Each personality holds a name, clue, list of sensitive action IDs, a pet peeve reaction, a pair of secret action IDs and a special outburst. Sensitive actions add eight points before the repeat penalty. main.gd divides by one plus 1.5 times prior uses and rounds down. Repeated actions stay less effective until restart.
-* Each combo pairs a medal name with an ordered action list. The default bonus is 23 rage. Discovery adds ten coins once. The handbook shows seven home combos, four outings and four holiday combos on separate pages.
-* A level stores title, starting room, personality, ordered objectives and the three-star move limit. Every two moves over par cost one star, beginning with the first extra move. One star is guaranteed on success. Wins award ten coins per star. The first twelve levels are on the Home page, levels 13–16 are under Outings and levels 17–20 are under Holiday.
+* Each combo pairs a medal name with an ordered action list. The default bonus is 23 rage. Discovery adds ten coins once. The handbook shows seven home combos, four outings, four holiday combos and four seasonal combos on separate pages.
+* A level stores title, starting room, personality, ordered objectives and the three-star move limit. Every two moves over par cost one star, beginning with the first extra move. One star is guaranteed on success. Wins award ten coins per star. The first twelve levels are on the Home page, levels 13–16 are under Outings, levels 17–20 are under Holiday and levels 21–24 are under Seasons.
 
 The five mood ranges end at 20, 40, 60, 80 and 100. After five idle seconds decay starts at 1.4 points per second. In main.gd, tick_round() handles recovery, tidying, the partner’s return and pillow hits. The overlay chooses a finish based on the current personality. The partner scene draws the face, hair, fists and clothes. ink.gd supplies the drawing functions. room.gd owns coordinates and hit testing, and item.gd draws each prop. Keep these in sync when moving a target. Run the campaign test after tuning, then try gestures in the Web build. Tests use an in-memory save.
 
 ## Scope and extensions
 
-This beta includes four household rooms, a supermarket, a restaurant, an airport and a holiday resort. All beta rooms and personalities are available for free play immediately. The wardrobe spends earned coins only. No ad SDK, paid packs, analytics or payment processing is connected. Keep the campaign independent of optional purchases. A future rewarded hint can reveal the next missing combo step in the handbook. Handle store entitlements separately from the editable local JSON save.
+This beta includes four household rooms, a supermarket, a restaurant, an airport, a holiday resort, a campsite and a family Christmas dinner. All beta rooms and personalities are available for free play immediately. The wardrobe spends earned coins only. No ad SDK, paid packs, analytics or payment processing is connected. Keep the campaign independent of optional purchases. A future rewarded hint can reveal the next missing combo step in the handbook. Handle store entitlements separately from the editable local JSON save.
 
 ## Personality secrets
 
@@ -55,4 +59,4 @@ SNEAK_STEPS maps zero-based campaign level indices to actions that require cover
 
 ## Holiday chapter
 
-CHAPTERS, LEVEL_START and MEDAL_START in main.gd define the pages and their zero-based boundaries. Keep existing indices stable for saved stars and medals. Action 61 sets packed for the round. This flag follows the player between locations and resets on restart. The airport suitcase and the resort beach use the same gnome drawing in ink.gd. Keith on tour requires both the Excess Baggage and VIP Juice combos in order.
+CHAPTERS, CHAPTER_ROOMS, LEVEL_START and MEDAL_START in main.gd define the pages and their zero-based boundaries. Keep existing indices stable for saved stars and medals. Action 61 sets packed for the round. This flag follows the player between locations and resets on restart. The airport suitcase and the resort beach use the same gnome drawing in ink.gd. Keith on tour requires both the Excess Baggage and VIP Juice combos in order.
