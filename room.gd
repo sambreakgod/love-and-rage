@@ -1,16 +1,19 @@
 extends "res://ink.gd"
 var room=0
+var packed=false
 var changed={}
 var drag=-1
 var cursor=Vector2.ZERO
-const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower","Trolley","Cereal","Scanner","List","Banana","Tannoy","Receipt","Menu","Chips","Burger","Phone","Bell","Cake","Bill"]
+const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower","Trolley","Cereal","Scanner","List","Banana","Tannoy","Receipt","Menu","Chips","Burger","Phone","Bell","Cake","Bill","Case","Gnome","Gates","Pillow","Headphones","Seat","Quiz","Sunbed","Towel","Juice","Parasol","Flamingo","Ball","Radio"]
 const coords=[
 [135,204,275,610,479,610,207,443,549,746,134,339,608,217],
 [121,173,249,609,432,618,554,745,601,236,129,744,119,344],
 [346,515,111,346,602,266,537,729,180,724,140,174,186,456],
 [132,586,104,337,589,369,572,694,292,525,447,526,151,166],
 [176,570,109,319,560,531,600,296,368,593,115,151,528,714],
-[111,292,117,554,317,552,594,296,584,704,523,541,273,712]]
+[111,292,117,554,317,552,594,296,584,704,523,541,273,712],
+[165,599,559,592,119,173,328,700,593,192,572,393,133,378],
+[152,565,356,700,555,621,571,217,119,267,361,533,602,402]]
 func pos(i):
 	if room==3 and i==2 and changed.has(23): return v(337,702)
 	return v(coords[room][i*2],coords[room][i*2+1])
@@ -24,7 +27,9 @@ func hit(p):
 			best=i
 	return best
 func _draw():
-	if room==4: market()
+	if room==6: airport()
+	elif room==7: resort()
+	elif room==4: market()
 	elif room==5: diner()
 	elif room==3: bathroom()
 	else: household()
@@ -51,6 +56,11 @@ func _draw():
 			30: item.extra=changed.get(32)==44
 			36,37: item.extra=changed.get(36)==52
 			40: item.extra=changed.get(38)==53
+			42: item.extra=packed
+			43: item.modulate.a=.32 if packed else 1.
+			47: item.extra=changed.get(45)==62
+			49: item.extra=changed.get(50)==70
+			51: item.extra=changed.get(52)==71
 		item.id=id
 		item.on=on
 		item.queue_redraw()
@@ -155,3 +165,42 @@ func diner():
 	for i in 4:
 		draw_rect(Rect2(0,509+i*76,720,38),Color("ee445438"))
 	for x in [116,317,523]: oval(x,584,89,38,W,5)
+
+func airport():
+	draw_rect(Rect2(0,0,720,800),Color("#92dffc"))
+	box(360,380,724,187,"#7791ac",0,0)
+	for x in range(0,720,95): line([x,332,x+52,332],W,6)
+	poly([205,252,173,163,212,163,265,224,461,224,506,246,458,267,236,267],W,5)
+	poly([298,248,376,184,409,184,361,248],B,4)
+	for x in range(260,458,24): oval(x,237,6,6,K)
+	for x in [15,247,474,705]: box(x,207,15,406,"#5c6584",2,3)
+	box(360,600,730,410,"#bbcde5",0)
+	for i in range(-3,4): line([360+i*84,403,360+i*174,800],"#8faac8",4)
+	for y in [473,587,730]: line([0,y,720,y],"#8faac8",5)
+	box(360,116,189,65,K,10)
+	label("GATE 7",360,116,34,Y)
+	for x in [130,573]: oval(x,473,99,15,"#899bb4")
+	oval(165,711,112,16,"#899bb4")
+	oval(559,686,76,11,"#899bb4")
+
+func resort():
+	draw_rect(Rect2(0,0,720,800),Color("#6bdcfa"))
+	oval(370,161,63,63,Y,6)
+	for x in [78,526]:
+		oval(x,143,70,21,W)
+		oval(x+34,131,39,27,W)
+	box(360,337,724,233,"#18b7c9",0,0)
+	for j in 4:
+		for i in 6:
+			var x=31+i*123+24*(j%2)
+			line([x,241+j*43,x+19,246+j*43,x+57,242+j*43],"#8ef4e7",5)
+	box(360,619,724,364,"#ffdb82",0,0)
+	for i in 13: oval(i*60,436+sin(i)*10,42,14,W)
+	for i in 33: oval(25+(83*i)%677,465+(67*i)%324,6,3,"#ecab54")
+	line([18,470,48,303,55,147],K,37)
+	line([18,470,48,303,55,147],"#bf733f",26)
+	for a in [-1.,-.32,.35,1.]:
+		oval(61+cos(a)*53,143+sin(a)*44,78,21,G,5,a)
+	if packed:
+		oval(460,724,47,12,"#e9a44d")
+		gnome(460,673,.63)

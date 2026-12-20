@@ -63,3 +63,14 @@ func star(x,y,r,c=Y,n=5,inner=.55,s=4):
 		pts.append(x+p.x)
 		pts.append(y+p.y)
 	poly(pts,c,s)
+
+func gnome(x,y,k):
+	oval(x,y+38*k,41*k,38*k,"#2799cf",5*k)
+	oval(x,y+13*k,42*k,47*k,W,5*k)
+	oval(x,y-4*k,37*k,24*k,"#ffbe84",4*k)
+	for side in [-1,1]:
+		oval(x+side*17*k,y-6*k,4*k,7*k,K)
+		oval(x+side*23*k,y+72*k,21*k,12*k,K)
+	oval(x,y+6*k,14*k,11*k,"#ff8270",3*k)
+	poly([x-48*k,y-22*k,x-12*k,y-92*k,x+16*k,y-65*k,x+46*k,y-22*k],R,5*k)
+	box(x,y-22*k,98*k,15*k,R,6,4*k)
