@@ -2,7 +2,9 @@ extends "res://ink.gd"
 const rules=preload("res://rules.tres")
 const SAVE="user://nerve.json"
 const modes=["Campaign","Speed Rage","Sandbox","Daily Challenge"]
-const rooms=["Living room","Kitchen","Bedroom"]
+const rooms=["Living room","Kitchen","Bedroom","Bathroom"]
+const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35}
+const drops={1:3,11:1,31:5}
 var data={"coins":0,"stars":{},"found":[],"skins":[0],"skin":0,"sound":true,"girl":false,"record":{}}
 var screen="home"
 var mode=0
@@ -208,11 +210,11 @@ func panel():
 			else: label(rooms[location]+"  /  "+("Daily" if mode==3 else rules.levels[level][0]),cx,y+358,24)
 			button("Start",cx,y+585,480,100,"start",G,48)
 		"levels":
-			for i in 10:
+			for i in rules.levels.size():
 				var x=cx-147+i%2*294
-				var yy=y+133+int(i/2)*114
+				var yy=y+111+int(i/2)*99
 				var open=i<=data.stars.size()
-				button(str(i+1)+". "+rules.levels[i][0] if open else str(i+1)+"   Locked",x,yy,276,89,"lv"+str(i) if open else "locked",G if open else "#e0ccbd",25)
+				button(str(i+1)+". "+rules.levels[i][0] if open else str(i+1)+"   Locked",x,yy,276,78,"lv"+str(i) if open else "locked",G if open else "#e0ccbd",25)
 				for j in int(data.stars.get(str(i),0)): star(x-26+j*26,yy+37,14)
 		"pause":
 			label("Tap sparkles or hold for tricks.",cx,y+109,27)
@@ -225,18 +227,18 @@ func panel():
 			for i in 3: star(cx+(i-1)*128,y+165,63,Y if stars>i else "#dbc7bf")
 			label("%d moves   /   %.1f seconds"%[moves,elapsed],cx,y+273,31)
 			label("+%d coins    Best: %.1fs"%[earned,data.record[record_key()]],cx,y+337,31)
-			button("Next level" if mode==0 and level<9 else "Again",cx,y+467,495,102,"again",G,42)
+			button("Next level" if mode==0 and level+1<rules.levels.size() else "Again",cx,y+467,495,102,"again",G,42)
 			button("Main menu",cx,y+598,455,81,"home")
 		"book":
-			label("Combo medals   %d / 5"%data.found.size(),cx,y+79,29)
-			for i in 5:
+			label("Combo medals   %d / %d"%[data.found.size(),rules.combos.size()],cx,y+79,29)
+			for i in rules.combos.size():
 				var combo=rules.combos[i]
 				var found=i in data.found
-				star(cx-260,y+161+i*105,30,Y if found else "#d6bfae")
-				label(combo[0] if found else "???",cx+22,y+145+i*105,29)
+				star(cx-260,y+146+i*78,30,Y if found else "#d6bfae")
+				label(combo[0] if found else "???",cx+22,y+130+i*78,29)
 				var hint=""
 				for j in combo[1]: hint+=(" + " if hint else "")+(rules.actions[j][0] if found or !hint else "?")
-				label(hint,cx+22,y+185+i*105,22,K,0,0,0,480)
+				label(hint,cx+22,y+162+i*78,22,K,0,0,0,480)
 		"shop":
 			show_person(partner,cx,y+195,.53,data.girl,0)
 			label("%d coins"%data.coins,cx,y+373,28)
@@ -251,7 +253,11 @@ func game():
 	space.room=location
 	if away<=0:
 		var p=space.position+v(360+sin(clock*31)*stage*.7,307)
-		show_person(partner,p.x,p.y,.51,data.girl,stage,sin(clock*6)*.022*stage)
+		# Spring back from a prank, then settle into the idle pose.
+		var kick=sin(idle*15)*exp(-idle*5) if moves else 0.
+		var lean=(1 if moves%2 else -1)*kick*.22
+		show_person(partner,p.x,p.y-abs(kick)*38,.51,data.girl,stage,lean+sin(clock*6)*.022*stage)
+		partner.scale*=v(1-kick*.14,1+kick*.14)
 	button("II",x+277,y,75,72,"pause")
 	label(rooms[location],x-54,y,45,W,8,3)
 	y+=94
@@ -276,7 +282,7 @@ func game():
 	var yy=696 if wide else 1230
 	button("<",x-258,yy,88,68,"left")
 	button(">",x+258,yy,88,68,"right")
-	for i in 3: oval(x+(i-1)*42,yy,12,12,G if i==location else W,4)
+	for i in rooms.size(): oval(x+(i-1.5)*42,yy,12,12,G if i==location else W,4)
 func overlay():
 	if screen not in ["run","boom"]: return
 	var p=space.position+v(360,53)
@@ -296,6 +302,14 @@ func overlay():
 		partner.rotation=u*TAU*2 if spin else sin(u*17)*.42
 		partner.mood=4
 		return
+	if location==3 and space.changed.has(26):
+		for i in 24:
+			var t=fmod(elapsed*.35+i*.173,1.)
+			var point=p+v(sin(i*17.)*267+sin(6*t)*23,500-455*t)
+			var radius=(8+i%5*4)*(1.-t*.7)
+			effects.draw_circle(point,radius,Color("88edff80"))
+			effects.draw_arc(point,radius,0,TAU,24,Color(W),2)
+			effects.draw_circle(point-v(radius*.35,radius*.35),radius*.23,Color.WHITE)
 	var rect=StyleBoxFlat.new()
 	rect.bg_color=Color(W)
 	rect.border_color=Color(K)
@@ -306,7 +320,7 @@ func overlay():
 	var message=reaction
 	if picked>=0 and pressed:
 		var base=location*9+picked
-		var extra={0:7,2:8,11:16,12:17,19:25,22:26}
+		var extra=holds
 		message=rules.actions[base][0]
 		if base in extra: message+="   /   Hold: "+rules.actions[extra[base]][0]
 	var size=29
@@ -314,13 +328,15 @@ func overlay():
 	effects.draw_string(font,p+v(-300,size*.34),message,HORIZONTAL_ALIGNMENT_CENTER,600,size,Color(K))
 func action_hint(id):
 	var what=rules.actions[id][0]
-	if id in [1,7,8,16,17,25,26]: what="Hold "+["Remote","TV","Crisps","Biscuit","Plates","Alarm","Zzz"][[1,7,8,16,17,25,26].find(id)]
+	if id==1: what="Hold Remote"
+	elif id==34: what="Drag duck to suds"
+	elif id in holds.values(): what="Hold "+space.names[int(id/9)*7+holds.find_key(id)%9]
 	return rooms[int(id/9)]+"  /  "+what
 func start():
 	screen="run"
 	partner.z_index=0
 	if mode==0: location=rules.levels[level][1]
-	elif mode==3: location=day%3
+	elif mode==3: location=day%rooms.size()
 	else: location=0
 	rage=0
 	stage=0
@@ -335,7 +351,7 @@ func start():
 	space.changed.clear()
 	space.queue_redraw()
 	reaction="What a lovely quiet day."
-	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm"][location]
+	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds"][location]
 func record_key():
 	return str(mode)+"-"+str(level if mode==0 else day if mode==3 else persona)
 func prank(i,alt):
@@ -344,7 +360,7 @@ func prank(i,alt):
 		return
 	var id=location*9+i
 	if alt:
-		id=[{0:7,2:8},{2:16,3:17},{1:25,4:26}][location].get(i,id)
+		id=holds.get(id,id)
 	elif id==1:
 		reaction="Hands off my remote!"
 		tip="Drag remote onto cushion or hold it"
@@ -380,6 +396,7 @@ func prank(i,alt):
 	rage=min(100.,rage+gain)
 	stage=clampi(ceili(rage/20)-1,0,4)
 	if combo_name: beep(390,.33,3.)
+	elif id in [31,34]: beep(1250,.24,.32)
 	elif id in [19,25]: beep(760,.45,.22)
 	elif id in [22,26]: beep(110,.65,.3)
 	elif id in [5,15]: beep(165,.38,3.4)
@@ -410,24 +427,24 @@ func activate(key):
 		"prev","next": persona=posmod(persona+(1 if key=="next" else -1),3)
 		"start": start()
 		"again":
-			if mode==0 and level<9:
+			if mode==0 and level+1<rules.levels.size():
 				level+=1
 				persona=rules.levels[level][2]
 			start()
 		"resume": screen="run"
 		"left","right":
-			location=posmod(location+(1 if key=="right" else -1),3)
+			location=posmod(location+(1 if key=="right" else -1),rooms.size())
 			space.queue_redraw()
-			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock"][location]
+			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll"][location]
 		"locked": pass
 		_:
-			var n=key.right(1).to_int()
+			var n=key.trim_prefix("lv").to_int() if key.begins_with("lv") else key.right(1).to_int()
 			if key.begins_with("mode"):
 				mode=n
 				screen="levels" if !mode else "select"
 				if mode==3:
-					location=day%3
-					persona=int(day/3)%3
+					location=day%rooms.size()
+					persona=int(day/rooms.size())%3
 			elif key.begins_with("lv"):
 				level=n
 				location=rules.levels[n][1]
@@ -469,7 +486,7 @@ func _input(event):
 			return
 	if screen!="run": return
 	var target=space.hit(p-space.position)
-	if picked>=0 and ((location==0 and picked==1 and target==3) or (location==1 and picked==2 and target==1)):
+	if picked>=0 and drops.get(location*9+picked,-2)==target:
 		prank(picked,true)
 	elif abs(p.x-down.x)>112: activate("left" if p.x>down.x else "right")
 	elif picked>=0: prank(picked,held>.46)

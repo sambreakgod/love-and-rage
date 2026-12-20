@@ -3,12 +3,14 @@ var room=0
 var changed={}
 var drag=-1
 var cursor=Vector2.ZERO
-const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow"]
+const names=["TV","Remote","Crisps","Cushion","Socks","Stereo","Lamp","Cupboard","Tea","Biscuit","Plates","Fridge","Cake","Pan","Duvet","Alarm","Light","Clothes","Snore","Curtains","Pillow","Seat","Roll","Towel","Toothpaste","Duck","Suds","Shower"]
 const coords=[
 [135,204,275,610,479,610,207,443,549,746,134,339,608,217],
 [121,173,249,609,432,618,554,745,601,236,129,744,119,344],
-[346,515,111,346,602,266,537,729,180,724,140,174,186,456]]
+[346,515,111,346,602,266,537,729,180,724,140,174,186,456],
+[132,586,104,337,589,369,572,694,292,525,447,526,151,166]]
 func pos(i):
+	if room==3 and i==2 and changed.has(23): return v(337,702)
 	return v(coords[room][i*2],coords[room][i*2+1])
 func hit(p):
 	var best=-1
@@ -20,6 +22,36 @@ func hit(p):
 			best=i
 	return best
 func _draw():
+	if room==3: bathroom()
+	else: household()
+	for i in 7:
+		if i==drag: continue
+		var p=pos(i)
+		var id=room*7+i
+		var on=changed.has(id)
+		var item=get_child(i)
+		item.position=p+v(0,9 if on else 0)
+		item.rotation=.14 if on else 0.
+		if id==23 and on: item.rotation=1.42
+		item.modulate=Color.WHITE
+		if on:
+			match id:
+				1: item.modulate.a=.26
+				3,10,17,20: item.rotation=-.45
+				14: item.position.y+=40
+				18: item.rotation=.42
+				2,9: item.modulate.a=.55
+		item.id=id
+		item.on=on
+		item.queue_redraw()
+	if drag>=0:
+		get_child(drag).position=cursor
+		get_child(drag).z_index=5
+	for i in 7:
+		if drag!=i: get_child(i).z_index=0
+func _ready():
+	for i in 7: add_child(preload("res://item.gd").new())
+func household():
 	draw_rect(Rect2(0,0,720,800),Color(["#ffbf84","#98e0d7","#ab9df0"][room]))
 	for i in 16:
 		draw_rect(Rect2(i*48,0,16,530),Color("ffffff22"))
@@ -45,29 +77,26 @@ func _draw():
 	if room!=2:
 		box(360,631,490,108,"#984a41",41)
 		box(360,608,498,98,"#ffc26c",39)
-	for i in 7:
-		if i==drag: continue
-		var p=pos(i)
-		var id=room*7+i
-		var on=changed.has(id)
-		var item=get_child(i)
-		item.position=p+v(0,9 if on else 0)
-		item.rotation=.14 if on else 0.
-		item.modulate=Color.WHITE
-		if on:
-			match id:
-				1: item.modulate.a=.26
-				3,10,17,20: item.rotation=-.45
-				14: item.position.y+=40
-				18: item.rotation=.42
-				2,9: item.modulate.a=.55
-		item.id=id
-		item.on=on
-		item.queue_redraw()
-	if drag>=0:
-		get_child(drag).position=cursor
-		get_child(drag).z_index=5
-	for i in 7:
-		if drag!=i: get_child(i).z_index=0
-func _ready():
-	for i in 7: add_child(preload("res://item.gd").new())
+
+func bathroom():
+	draw_rect(Rect2(0,0,720,800),Color("#427d9d"))
+	for row in 10:
+		for col in 9:
+			var tile=["#a4ece8","#92dfe6"][(row+col)%2] if row<7 else ["#66bed0","#5cb3c1"][(row+col)%2]
+			box(40+80*col,40+80*row,76,76,tile,6,0)
+	oval(361,717,204,61,"#fa7790",5)
+	oval(361,717,175,45,"#ff9bab")
+	box(364,234,256,301,W,90)
+	box(364,234,227,276,"#74cef1",78)
+	line([276,201,338,134],W,13)
+	line([309,204,355,155],W,6)
+	line([493,298,680,298],K,19)
+	line([493,298,680,298],W,9)
+	box(368,516,357,184,W,78)
+	box(368,474,378,101,B,50)
+	box(368,506,389,43,W,20)
+	box(589,575,187,103,"#3985aa",21)
+	box(589,531,211,49,W,19)
+	if changed.has(26):
+		for i in 14:
+			oval(217+i*23,462-abs(sin(i*2.))*28,24,26,W,3)
