@@ -11,7 +11,8 @@ func run():
 		game.activate("lv"+str(i))
 		game.start()
 		var lv=game.rules.levels[i]
-		for id in lv[3]+[0,1,18,19,4,9,12]:
+		for id in game.plan+[0,1,18,19,4,9,12]:
+			if game.watch.alert>=48: game.tactic()
 			if game.screen!="run": break
 			game.location=int(id/9)
 			var base=game.holds.find_key(id) if id in game.holds.values() else id
@@ -52,6 +53,7 @@ func run():
 		game.persona=person
 		var profile=game.rules.personalities[person]
 		var before=game.data.coins
+		var reward=0 if person in game.data.secrets else 10
 		for gender in 2:
 			game.activate("sex"+str(gender))
 			game.start()
@@ -61,7 +63,7 @@ func run():
 				game.location=int(id/9)
 				game.prank(base%9,id!=base or id==1)
 				expected+=game.rules.actions[id][1]+(8 if id in profile[2] else 0)
-			if game.rage!=expected or game.reaction!=profile[5] or game.data.coins!=before+10:
+			if game.rage!=expected or game.reaction!=profile[5] or game.data.coins!=before+reward:
 				printerr("Incorrect weakness for ",profile[0],game.history,game.rage," expected ",expected,game.reaction,game.data.coins,before)
 				quit(1)
 				return

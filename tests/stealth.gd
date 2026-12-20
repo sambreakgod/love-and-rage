@@ -1,0 +1,109 @@
+extends SceneTree
+
+var game
+var failures=0
+
+func check(ok, name):
+	if !ok:
+		failures+=1
+		printerr("FAIL ",name)
+	else: print("PASS ",name)
+
+func play(mode):
+	game.activate("mode"+str(mode))
+	game.persona=0
+	game.start()
+
+func act(id):
+	var base=game.holds.find_key(id) if id in game.holds.values() else id
+	game.location=int(base/9)
+	game.prank(base%9,base!=id or id==1)
+
+func _initialize():
+	call_deferred("run")
+
+func run():
+	game=load("res://main.tscn").instantiate()
+	game.testing=true
+	root.add_child(game)
+	play(1)
+	game.patrol_x=65
+	act(0)
+	check(game.watch.alert==12,"quiet side reduces detection")
+	play(1)
+	act(5)
+	act(5)
+	check(game.watch.incoming>0 and game.history.is_empty(),"repetition triggers counter")
+	game.activate("pause")
+	game._process(3.)
+	check(game.watch.incoming==2.,"pause freezes throw")
+	game.activate("resume")
+	game.tactic()
+	check(game.watch.dodges==1 and game.watch.incoming==0,"dodge")
+	act(5)
+	act(5)
+	game.tick_round(2.1)
+	var previous=game.moves
+	act(5)
+	check(game.moves==previous and game.watch.guarded==5,"missed dodge protects object")
+	game.tactic()
+	act(5)
+	act(2)
+	check(game.watch.window==0 and game.watch.alert==0 and game.moves==previous+2,"bell protects two actions")
+	game.tactic()
+	check(game.watch.window==0,"bell cooldown")
+	play(0)
+	game.activate("lv2")
+	game.start()
+	act(7)
+	act(0)
+	act(1)
+	check(game.goal==2 and game.screen=="run","remote needs distraction")
+	game.elapsed=11
+	game.tick_round(.1)
+	check(game.goal==0 and game.history.is_empty(),"expired plan resets")
+	play(4)
+	act(5)
+	act(5)
+	check(game.screen=="lost","spotted ends stealth round")
+	play(4)
+	for id in [0,3,4,6,9]:
+		if id==4: game.tactic()
+		act(id)
+	check(game.screen=="boom" and game.used.size()==5,"five different pranks")
+	play(5)
+	for turn in [1,2]:
+		game.elapsed=10-turn
+		for id in [0,1,18,19]:
+			if id==18: game.tactic()
+			act(id)
+		if turn==1:
+			check(game.screen=="pass","player handoff")
+			game.activate("second")
+	check(game.screen=="boom" and game.verdict.begins_with("Player 2"),"faster player wins")
+	play(6)
+	game.tick_round(4.)
+	game.tick_round(2.)
+	check(game.screen=="lost","revenge hit loses")
+	play(6)
+	for i in 5:
+		game.tick_round(5.)
+		game.tactic()
+		game.tick_round(.01)
+	check(game.screen=="boom" and game.watch.dodges==5,"five dodges win")
+	play(7)
+	act(6)
+	act(11)
+	check(game.goal==0,"wrong date sequence resets")
+	play(7)
+	for id in game.DATE:
+		if id==16: game.tactic()
+		act(id)
+	check(game.screen=="boom" and game.goal==5,"date chain")
+	play(8)
+	for i in 3: act(5)
+	check(game.screen=="lost","three misses lose")
+	play(8)
+	act(game.last_nerve)
+	check(game.screen=="boom" and game.stars==3,"find the last nerve")
+	quit(1 if failures else 0)

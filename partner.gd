@@ -1,4 +1,7 @@
 extends "res://ink.gd"
+var walking=false
+var gaze=0.
+var stride=0.
 var profile=-1
 var girl=false
 var mood=0
@@ -13,6 +16,12 @@ func _draw():
 	var dark=["#138f93" if !girl else "#c22e67","#7046c9","#ed631c"][outfit]
 	var a=mood
 	var f=sin(phase*6)
+	if walking:
+		for side in [-1,1]:
+			var foot=side*(53+stride*28)
+			var lift=max(0.,side*stride)*33
+			line([side*50,265,foot,365-lift],K,53)
+			oval(foot+7,369-lift,42,20,W,7)
 	# Hood, shoulders and drawstrings
 	oval(0,202,154,126,dark,9)
 	oval(0,207,130,119,shirt)
@@ -50,7 +59,7 @@ func _draw():
 		var x=i*58
 		oval(x,16,43,44,"#ffffff",6)
 		if girl: line([i*98,5,i*115,-6,i*100,12,i*118,8],K,5)
-		var pupil=x-i*13+8+sin(phase*2)*4
+		var pupil=x-i*11+(gaze*14 if walking else 8+sin(phase*2)*4)
 		oval(pupil,17,17-a*1.6,23-a*2,K)
 		oval(pupil+4,10,5,6,W)
 		if fmod(phase,3.4)<.14 and a<4:
