@@ -88,3 +88,11 @@ See [Sam's guide](docs/FOR_SAM.md) for tuning and scope. Titan One is distribute
 | Gamer | Restaurant | Campsite | Wedding |
 | --- | --- | --- | --- |
 | ![Two Gamer outfits](docs/screens/Gamer.png) | ![Burger and chips](docs/screens/Room-05.png) | ![Camping by the lake](docs/screens/Room-08.png) | ![Wedding reception](docs/screens/Room-10.png) |
+
+## Saturday Morning demo
+
+Saturday Morning is a standalone living-room experiment with no campaign or save dependencies. Run `python3 tools/saturday.py` to create `build/saturday/index.html`. Open that file directly or serve the build directory. The Pages workflow includes it at `/love-and-rage/saturday/` alongside the main game.
+
+Wait for your partner to watch the match or tap the television for a distraction. Pull the remote down, slide the cover off and drag both flat batteries in. Pick a channel, then swipe down or tap Duck. The last half-second earns a gold timing bonus. The top-left arrow restarts the scene.
+
+For the optional mobile smoke test, install the Python Playwright package and Chromium, build the demo and run `python3 tests/saturday.py`. The test exercises the standalone file, both failures and retries, three channels and the late dodge.
