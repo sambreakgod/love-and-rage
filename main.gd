@@ -5,7 +5,8 @@ const modes=["Campaign","Speed Rage","Sandbox","Daily Challenge"]
 const rooms=["Living room","Kitchen","Bedroom","Bathroom"]
 const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35}
 const drops={1:3,11:1,31:5}
-var data={"coins":0,"stars":{},"found":[],"skins":[0],"skin":0,"sound":true,"girl":false,"record":{}}
+var secret_used=false
+var data={"secrets":[],"coins":0,"stars":{},"found":[],"skins":[0],"skin":0,"sound":true,"girl":false,"record":{}}
 var screen="home"
 var mode=0
 var level=0
@@ -47,6 +48,9 @@ func _ready():
 	if !testing and FileAccess.file_exists(SAVE):
 		var saved=JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if saved is Dictionary: data.merge(saved,true)
+		# JSON numbers load as floats. Keep ID membership checks consistent.
+		for field in ["skins","found","secrets"]:
+			data[field]=data[field].map(func(id): return int(id))
 	sun.z_index=-2
 	sun.draw.connect(backdrop)
 	for node in [sun,space,partner,second,audio,effects]: add_child(node)
@@ -55,7 +59,9 @@ func _ready():
 func save():
 	if testing: return
 	var file=FileAccess.open(SAVE,FileAccess.WRITE)
-	if file: file.store_string(JSON.stringify(data))
+	if file:
+		file.store_string(JSON.stringify(data))
+		file.close()
 func beep(hz,duration=.13,end=1.7):
 	if testing or !data.sound: return
 	var stream=AudioStreamWAV.new()
@@ -141,6 +147,7 @@ func show_person(p,x,y,z,female,a,rot=0.):
 	p.rotation=rot
 	p.phase=clock
 	p.girl=female
+	p.profile=persona if screen in ["select","run","boom"] else -1
 	p.mood=a
 	p.outfit=int(data.skin)
 	p.talking=screen=="run" and idle<.45 and moves>0
@@ -189,8 +196,8 @@ func panel():
 	var y=cy-310
 	box(cx,cy,676,756,"#fff2cd",42,7,9)
 	button("<",cx-274,y,68,64,"back",Y)
-	var titles={"modes":"Play","select":"Your partner","levels":"Campaign","pause":"Paused","win":"Meltdown!","book":"Handbook","shop":"Outfits"}
-	label(titles[screen],cx,y,49,R,7,3)
+	var titles={"modes":"Play","select":"Your partner","levels":"Campaign","pause":"Paused","win":"Meltdown!","secrets":"Weaknesses","book":"Handbook","shop":"Outfits"}
+	label(titles[screen],cx-20 if screen in ["book","secrets"] else cx,y,49,R,7,3,0,334 if screen in ["book","secrets"] else 440)
 	match screen:
 		"modes":
 			for i in 4: button(modes[i],cx,y+145+i*128,533,98,"mode"+str(i),[G,Y,B,"#ff8bb5"][i],40)
@@ -199,12 +206,13 @@ func panel():
 			for i in 2:
 				var x=cx-151+i*302
 				button(" ",x,y+201,270,235,"sex"+str(i),G if bool(i)==data.girl else W)
-				show_person(partner if !i else second,x,y+171,.365,i==1,0)
-				label(["Boyfriend","Girlfriend"][i],x,y+291,28)
+				show_person(partner if !i else second,x,y+164,.308,i==1,0)
+				label(["Boyfriend","Girlfriend"][i],x,y+294,28)
 			var info=rules.personalities[persona]
-			label(info[0],cx,y+412,35)
-			label(info[1],cx,y+464,24)
+			label(info[0],cx,y+412,35,K,0,0,0,440)
+			label(info[1],cx,y+464,24,K,0,0,0,440)
 			if mode in [1,2]:
+				label("Personality   %d / %d"%[persona+1,rules.personalities.size()],cx,y+358,23)
 				button("<",cx-266,y+427,66,75,"prev",B)
 				button(">",cx+266,y+427,66,75,"next",B)
 			else: label(rooms[location]+"  /  "+("Daily" if mode==3 else rules.levels[level][0]),cx,y+358,24)
@@ -229,7 +237,20 @@ func panel():
 			label("+%d coins    Best: %.1fs"%[earned,data.record[record_key()]],cx,y+337,31)
 			button("Next level" if mode==0 and level+1<rules.levels.size() else "Again",cx,y+467,495,102,"again",G,42)
 			button("Main menu",cx,y+598,455,81,"home")
+		"secrets":
+			button("Combos",cx+233,y,142,61,"book",B,23)
+			label("Discovered   %d / %d"%[data.secrets.size(),rules.personalities.size()],cx,y+75,25)
+			for i in rules.personalities.size():
+				var profile=rules.personalities[i]
+				var pair=profile[4]
+				var known=i in data.secrets
+				var row=y+133+i*56
+				star(cx-275,row,19,Y if known else "#dbc7bf")
+				label(profile[0],cx-146,row,21,K,0,0,0,207)
+				var clue=rules.actions[pair[0]][0]+" + "+(rules.actions[pair[1]][0] if known else "?")
+				label(clue,cx+131,row,20,K,0,0,0,322)
 		"book":
+			button("Secrets",cx+233,y,142,61,"secrets",B,23)
 			label("Combo medals   %d / %d"%[data.found.size(),rules.combos.size()],cx,y+79,29)
 			for i in rules.combos.size():
 				var combo=rules.combos[i]
@@ -346,6 +367,7 @@ func start():
 	moves=0
 	goal=0
 	next_defence=10
+	secret_used=false
 	history.clear()
 	used.clear()
 	space.changed.clear()
@@ -389,13 +411,24 @@ func prank(i,alt):
 				data.found.append(j)
 				data.coins+=10
 				save()
+	var secret=!secret_used and history.slice(-2)==profile[4]
+	if secret:
+		secret_used=true
+		gain+=rules.secret_bonus
+		if persona not in data.secrets:
+			data.secrets.append(persona)
+			data.coins+=10
+			save()
 	tip=(combo_name if combo_name else action[0])+"   +%d rage"%gain
 	if gain<9: tip+="   /   Mix it up!"
-	if combo_name: reaction="COMBO!  "+combo_name
-	elif stage>=3: reaction=["Right. That's IT! ","I am one sock from orbit! ","CALL THE COUNCIL! "][persona]+action[2]
+	if secret:
+		reaction=profile[5]
+		tip="Secret weakness!   +%d rage"%gain
+	elif combo_name: reaction="COMBO!  "+combo_name
+	elif stage>=3: reaction=profile[5]
 	rage=min(100.,rage+gain)
 	stage=clampi(ceili(rage/20)-1,0,4)
-	if combo_name: beep(390,.33,3.)
+	if combo_name or secret: beep(390,.33,3.)
 	elif id in [31,34]: beep(1250,.24,.32)
 	elif id in [19,25]: beep(760,.45,.22)
 	elif id in [22,26]: beep(110,.65,.3)
@@ -424,7 +457,7 @@ func activate(key):
 			save()
 		"play": screen="modes"
 		"back": screen={"levels":"modes","select":"levels" if mode==0 else "modes","pause":"run"}.get(screen,"home")
-		"prev","next": persona=posmod(persona+(1 if key=="next" else -1),3)
+		"prev","next": persona=posmod(persona+(1 if key=="next" else -1),rules.personalities.size())
 		"start": start()
 		"again":
 			if mode==0 and level+1<rules.levels.size():
@@ -444,7 +477,7 @@ func activate(key):
 				screen="levels" if !mode else "select"
 				if mode==3:
 					location=day%rooms.size()
-					persona=int(day/rooms.size())%3
+					persona=int(day/rooms.size())%rules.personalities.size()
 			elif key.begins_with("lv"):
 				level=n
 				location=rules.levels[n][1]

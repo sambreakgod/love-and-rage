@@ -1,6 +1,6 @@
 # Last Nerve
 
-A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has 12 campaign levels, 3 personalities, 4 rooms, 36 pranks and 7 hidden combos.
+A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has 12 campaign levels, 10 personalities, 4 rooms, 36 pranks, 7 hidden combos and 10 secret weaknesses.
 
 ## Play
 
