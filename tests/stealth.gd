@@ -106,4 +106,28 @@ func run():
 	play(8)
 	act(game.last_nerve)
 	check(game.screen=="boom" and game.stars==3,"find the last nerve")
+	for level in [12,14]:
+		game.activate("mode0")
+		game.activate("lv"+str(level))
+		game.start()
+		act(game.plan[0])
+		act(game.plan[1])
+		check(game.goal==1 and game.moves==1,"partner protects outing target "+str(level+1))
+		game.tactic()
+		act(game.plan[1])
+		check(game.goal==2 and game.watch.cover==1,"distraction opens target "+str(level+1))
+	game.activate("outing_demo")
+	for source in [37,40,46,48]:
+		game.start()
+		game.location=int(source/9)
+		game.space.room=game.location
+		var event=InputEventMouseButton.new()
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.pressed=true
+		event.position=game.space.to_global(game.space.pos(source%9))
+		game._input(event)
+		event.pressed=false
+		event.position=game.space.to_global(game.space.pos(game.drops[source]))
+		game._input(event)
+		check(game.history==[game.holds[source]],"outing drag "+str(source))
 	quit(1 if failures else 0)

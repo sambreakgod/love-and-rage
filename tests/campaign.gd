@@ -10,9 +10,8 @@ func run():
 	for i in game.rules.levels.size():
 		game.activate("lv"+str(i))
 		game.start()
-		var lv=game.rules.levels[i]
 		for id in game.plan+[0,1,18,19,4,9,12]:
-			if game.watch.alert>=48: game.tactic()
+			if game.watch.alert>=48 or game.SNEAK_STEPS.get(i)==id: game.tactic()
 			if game.screen!="run": break
 			game.location=int(id/9)
 			var base=game.holds.find_key(id) if id in game.holds.values() else id

@@ -1,7 +1,7 @@
 extends RefCounted
 
 # All timers advance on the round clock, so pausing freezes the opportunity.
-const NOISY=[2,5,8,15,19,22,25,31,33,35]
+const NOISY=[2,5,8,15,19,22,25,31,33,35,36,38,41,44,49]
 var alert=0.
 var window=0.
 var cooldown=0.
