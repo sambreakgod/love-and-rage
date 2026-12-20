@@ -20,6 +20,12 @@ func run():
 		if game.screen!="boom" or game.stars!=3:
 			quit(1)
 			return
+	var maximum=game.rules.levels.size()*3
+	if game.verdict!="Campaign complete!  %d / %d stars"%[maximum,maximum]:
+		printerr("Unexpected finale: ",game.verdict)
+		quit(1)
+		return
+	print(game.verdict)
 	if game.data.found.size()!=game.rules.combos.size():
 		quit(1)
 		return

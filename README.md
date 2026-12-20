@@ -1,6 +1,6 @@
 # Last Nerve
 
-A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 24 campaign levels, 10 personalities, 10 locations, 90 pranks, 19 hidden combos and 10 secret weaknesses.
+A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 28 campaign levels, 10 personalities, 12 locations, 108 pranks, 23 hidden combos and 10 secret weaknesses.
 
 ## Play
 
@@ -25,6 +25,12 @@ Campaign levels 17–20 unlock in order after level 16. Gate call distracts your
 In Play → Campaign, cycle the top-right chapter button to Seasons. Choose Try in Sandbox to go camping immediately. Tap the tent and drag the muddy boots to it. Go right to Christmas dinner, shake the present and drag a sprout into it.
 
 Complete level 20 to unlock the four timed levels in this chapter. Use Owl call before muddying the tent in level 21 and Door knock before pouring gravy over the pudding in level 23. Watch Gran and Uncle Len when you pull a cracker.
+
+## Finale
+
+Choose Play → Campaign and cycle the top-right chapter button to Finale. Select Try in Sandbox to visit the wedding. Tap the cake and drag Keith onto it. Go right to the flat-pack shop, tap the shelf and drag the screws onto it.
+
+Finish level 24 to unlock the wedding in Campaign. Use Group photo on level 25 and Free samples on level 27 to distract your partner. Level 28 takes five moves for three stars. Finish it to see your total out of 84 stars.
 
 ## Sneaking and counterattacks
 
