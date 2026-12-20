@@ -4,9 +4,17 @@ A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.
 
 ## Play
 
+A fresh profile opens a guided practice round. Follow the hand to learn how to change channels, hide the remote, hold objects, move rooms and dodge a pillow. The lesson waits for each gesture. Tap Skip to go straight to the title, or choose Tutorial there to replay. Practice never grants coins, unlocks levels or replaces a record.
+
 Choose Play → Campaign → First offence. Select a partner, then tap sparkling objects. Try changing the TV channel and dragging the remote to the star cushion. Hold objects for about half a second for alternate pranks. Swipe across empty space or tap the arrows to change rooms. Mouse clicks and drags work too.
 
 Follow the current objective and fill the rage bar before your partner cools down. Use fewer moves for more stars. The pause button offers restart, instructions and menu access. Coins, outfits, medals, personal bests and campaign progress are local to your browser profile and site. Clearing site storage resets them.
+
+## Controls and accessibility
+
+The top bar tracks rage. The yellow line below the scene shows the current objective. A white sparkle marks an unused prop. Green dots mark used props. Repeating a prank gives less rage. Release a drag over its destination or hold the source for half a second in normal play. Use the arrows if swiping is uncomfortable. After 15 seconds without progress, look for a hand or a direction under the objective.
+
+Settings is available on the title screen and in the pause menu. During practice, tap the pause icon to open it directly. Music, sound effects, vibration, reduced motion and reduced effects are saved independently. Vibration starts off and depends on browser and hardware support.
 
 ## Outings
 
@@ -56,6 +64,7 @@ Install the standard Godot 4.3 stable editor and its matching export templates. 
 godot --headless --editor --quit
 godot --headless --script tests/campaign.gd
 godot --headless --script tests/stealth.gd
+godot --headless --script tests/tutorial.gd
 mkdir -p build
 touch build/.gdignore
 godot --headless --export-release Web build/index.html
@@ -66,6 +75,16 @@ Open the HTTP server in a WebGL 2 browser. The Web preset disables threads and n
 
 ## GitHub Pages
 
-Select GitHub Actions under Settings → Pages → Source. Push the project to main or run Publish Last Nerve manually. The workflow verifies the official Godot archives, runs the campaign and stealth tests, exports the non-threaded build and deploys it to Pages. The deployment job reports the live URL.
+Select GitHub Actions under Settings → Pages → Source. Push the project to main or run Publish Last Nerve manually. The workflow verifies the official Godot archives, runs the campaign, stealth and tutorial tests, exports the non-threaded build and deploys it to Pages. The deployment job reports the live URL.
 
 See [Sam's guide](docs/FOR_SAM.md) for tuning and scope. Titan One is distributed under the [SIL Open Font License](art/OFL.txt). Godot is [MIT licensed](https://godotengine.org/license/).
+
+## Screenshots
+
+| Title | Drag lesson | Pillow dodge | Settings |
+| --- | --- | --- | --- |
+| ![Last Nerve title screen](docs/screens/Title.png) | ![Dragging the remote onto the cushion](docs/screens/04-Remote.png) | ![Dodging a pillow in the kitchen](docs/screens/08-Dodge.png) | ![Audio, vibration and motion controls](docs/screens/15-Settings.png) |
+
+| Gamer | Restaurant | Campsite | Wedding |
+| --- | --- | --- | --- |
+| ![Two Gamer outfits](docs/screens/Gamer.png) | ![Burger and chips](docs/screens/Room-05.png) | ![Camping by the lake](docs/screens/Room-08.png) | ![Wedding reception](docs/screens/Room-10.png) |

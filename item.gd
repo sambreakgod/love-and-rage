@@ -2,23 +2,64 @@ extends "res://ink.gd"
 var id=0
 var on=false
 var extra=false
+var frame=0
+func _ready():
+	var sparkle=preload("res://ink.gd").new()
+	add_child(sparkle)
+	sparkle.draw.connect(func():
+		sparkle.star(0,0,18,W,4,.32,4)
+		sparkle.oval(0,0,4,4,Y)
+	)
+
+# A small reflected edge and a bottom shade keep props legible against the sets.
+func box(x,y,w,h,c,r=15,s=5,d=0):
+	super.box(x,y,w,h,c,r,s,d)
+	if s and w>45 and h>32:
+		line([x-w*.32,y-h*.5+8,x+w*.24,y-h*.5+8],"#ffffff88",4)
+		line([x-w*.35,y+h*.5-9,x+w*.35,y+h*.5-9],"#36102e35",7)
+func oval(x,y,w,h,c,s=0,angle=0.,edge=K):
+	super.oval(x,y,w,h,c,s,angle,edge)
+	if s and w>22 and h>16:
+		super.oval(x-.4*w,y-.49*h,w*.24,h*.11,"#ffffff8f",0,-.34)
 func _draw():
+	var pulse=sin(frame*.43)
+
 	match id:
 		0:
+			for x in [-74,74]: line([x,53,x*1.2,78],K,11)
+			box(0,0,233,150,W,18,0)
 			box(0,0,227,144,K)
 			box(0,0,206,120,R if on else G)
+			if !on:
+				for i in 5: box(i*40-80,0,20,105,"#25944955",0,0)
+				draw_arc(Vector2.ZERO,36,0,TAU,24,Color(W),3)
+				oval(pulse*70,37,10,10,W,3)
+			else:
+				for i in 6: oval(i*30-77,pulse*29*sin(i),13,13,"#ffffff44",2)
+			line([-90,-27,-69,-48],"#ffffff88",6)
 			label("SOAP" if on else "2 - 1",0,0,43,W,7)
 		1:
-			box(0,0,54,112,"#484563")
+			box(0,0,69,136,W,18,0)
+			box(0,0,62,129,"#484563")
+			oval(0,41,13,13,K,1)
+			oval(0,41,7,7,Y)
 			for i in 6: oval(i%2*20-10,int(i/2)*21-15,7,7,W)
 			oval(-10,-36,7,7,R)
 		2:
-			box(0,0,92,111,R,9)
+			poly([-56,-64,56,-64,47,-23,54,63,-56,63,-49,6],W,3)
+			box(0,0,102,119,R,9)
+			for y in [-49,49]:
+				for x in range(-40,44,10): line([x,y-4,x,y+4],"#ffba65",4)
+			if on:
+				for i in 6: oval(-50+i*18,-69+i%2*11,10,6,Y,2,i*.8)
 			oval(0,0,38,28,Y,4)
 			label("CRISP",0,0,18)
 		3,20:
 			box(0,0,134,93,Y if id==3 else W,25)
-			star(0,0,30,R)
+			for x in [-51,51]:
+				for y in [-32,32]: line([x,y,x*.76,y*.76],"#ab473d",4)
+			star(0,0,32,R)
+			if extra: box(48,-40,28,50,K,7,3)
 		4:
 			for i in ([-35,53] if on else [0,40]):
 				line([i, -38,i,10,i-24,24],K,39)
@@ -29,7 +70,7 @@ func _draw():
 			box(0,0,175,85,B)
 			for i in [-51,51]:
 				oval(i,0,29,29,K)
-				oval(i,0,14,14,"#8869c9")
+				oval(i,0,14+pulse*3,14+pulse*3,"#8869c9")
 			box(0,0,34,28,W,4)
 		6,16:
 			line([0,0,0,102],K,13)
@@ -40,10 +81,17 @@ func _draw():
 			box(0,0,177,h,W)
 			box(-40 if on else 0,-24,158,h-65,Y if id==7 else B)
 			line([48,-25,48,6],K,10)
+			if id==11:
+				box(-23,-53,63,47,W,4,3)
+				label("MILK?",-23,-51,16)
+				oval(-22,-73,9,9,R,3)
+				oval(62,101,6,6,G if pulse>0 else Y)
 		8:
 			oval(41,0,26,23,W,6)
 			box(0,1,88,85,W,21)
 			oval(0,-32,40,11,"#ffe3aa" if on else "#ad6538",4)
+			for i in [-1,1]:
+				line([i*17,-56,i*17+pulse*8,-72,i*17,-87],"#ffffffcd",6)
 			label("TEA",0,8,24,R)
 		9:
 			oval(0,0,51,48,"#e49743",6)
@@ -66,7 +114,9 @@ func _draw():
 		15:
 			for x in [-36,36]: oval(x,-38,29,22,R,5)
 			oval(0,0,47,47,W,7)
+			for j in 12: oval(37*cos(j*PI/6),37*sin(j*PI/6),3,3,K)
 			line([0,-32,0,0,25,13])
+			line([0,0,31*cos(frame*.1),31*sin(frame*.1)],R,3)
 		17:
 			poly([-16,-42,-65,-22,-51,9,-35,1,-35,44,35,44,35,1,51,9,65,-22,16,-42,0,-24],G)
 		18: label("Zzz",0,0,59,W,10,5,-.2)
@@ -122,7 +172,7 @@ func _draw():
 			box(0,17,130,23,"#609cd2",11)
 			for i in 5:
 				var x=i*23-46
-				line([x,36,x,102 if on else 50],"#208fd5",7)
+				line([x,36,x,102+12*pulse if on else 50],"#208fd5",7)
 		28:
 			for x in [-55,55]: oval(x,67,16,16,"#8091af",6)
 			line([-115,-79,-86,-79,-56,44,79,44],K,13)
@@ -143,6 +193,7 @@ func _draw():
 			box(0,-24,124,59,G if on else B,10)
 			label("x2" if extra else "BEEP" if on else "SCAN",0,-24,28)
 			box(0,33,99,18,R,5,3)
+			line([pulse*40,25,pulse*40,42],W,4)
 		31,34,41:
 			box(0,0,108,138,W,8)
 			label(["LIST","TILL","BILL"][[31,34,41].find(id)],0,-40,25)
@@ -190,6 +241,7 @@ func _draw():
 			box(0,34,140,19,W)
 			line([0,-42,0,-57],K,8)
 			box(0,-59,36,14,Y)
+			oval(27,-17,7+pulse*2,6,W)
 		40:
 			box(0,9,124,67,"#a74e52")
 			box(0,-14,129,30,"#ffa4bb")
@@ -209,6 +261,7 @@ func _draw():
 		43: gnome(0,0,1.)
 		44:
 			box(0,0,185,134,K,12)
+			oval(-66,-38,6,6,Y if pulse>0 else G)
 			label("GATES",0,-39,26,Y)
 			label("LHR  07",0,-1,26,W)
 			label("LBA  14" if !on else "DELAY",0,37,26,R if on else G)
@@ -247,6 +300,7 @@ func _draw():
 			poly([-66,-58,66,-58,42,67,-42,67],"#ff802f")
 			oval(0,-55,62,14,Y,5)
 			oval(-49,-57,29,29,"#a5ee62",5)
+			oval(23,-11+pulse*15,6,7,W)
 			label("OJ",0,6,34,W,5)
 			if extra:
 				line([0,-64,-14,-107],K,5)
@@ -293,7 +347,7 @@ func _draw():
 				line([i*67,56,-i*70,20],K,34)
 				line([i*67,56,-i*70,20],"#94503a",23)
 			poly([-72,8,-54,-57,-29,-23,-9,-107,22,-59,29,-28,64,-63,78,0,42,44,-43,44],"#ff6135")
-			poly([-44,12,-22,-28,-13,-9,10,-58,39,8,27,33,-28,33],Y,2)
+			poly([-44,12,-22,-28,-13,-9,10,-58+13*pulse,39,8,27,33,-28,33],Y,2)
 		59:
 			line([-43,-49,60,66],K,16)
 			line([-43,-49,60,66],"#c78343",8)
@@ -309,7 +363,7 @@ func _draw():
 		61:
 			oval(0,-36,34,44,K)
 			box(0,2,87,94,W if on else Y)
-			oval(0,9,20,27,"#ff8f26")
+			oval(0,9,20,27+pulse*5,"#ff8f26")
 			for y in [-43,50]: box(0,y,106,23,R,7)
 		62:
 			box(0,0,151,115,W,7)
@@ -369,7 +423,7 @@ func _draw():
 			for y in [-49,28]:
 				var r=24 if y<0 else 41
 				oval(0,y,r,r,"#a181cb",6)
-				oval(0,y,r*.52,r*.52,B if extra else K)
+				oval(0,y,r*.52+pulse*3,r*.52+pulse*3,B if extra else K)
 			if extra:
 				for x in [-82,82]:
 					line([x,-25,x,-59,x+17,-66],K,8)
@@ -433,7 +487,7 @@ func _draw():
 		82:
 			line([0,0,0,122],K,12)
 			box(0,116,105,22,K)
-			oval(0,12,29,28,W,5)
+			oval(0,12,29,28+pulse*2,W,5)
 			poly([-43,-57,43,-57,73,19,-73,19],W if on else "#ff7849")
 		83:
 			box(31,0,111,27,W,2)
@@ -441,9 +495,144 @@ func _draw():
 			box(-22,0,98,91,Y,19)
 			oval(-22,0,31,31,K)
 			label("5m",-22,0,21,W)
+	details()
 	if on and id in [5,15,18,53,55,60,67,72]:
 		line([-55,-25,-75,-42,-59,-49,-73,-68],K,5)
 		line([55,-25,75,-42,59,-49,73,-68],K,5)
 	var marker_x=-42 if id==25 else 37
 	if on: oval(marker_x,-34,11,11,G,3)
-	else: star(marker_x,-39,16,W,4,.31,2)
+	get_child(0).position=v(marker_x,-39)
+
+# Small prop-specific seams, reflections and consequences. These draw only
+# when an item changes or advances its own short animation.
+func details():
+	match id:
+		0:
+			for j in 6: line([-88,50-j*18,88,50-j*18],"#ffffff12",2)
+			oval(78,65,4,3,R)
+		1:
+			for j in 3: oval(j*12-10,-36,4,5,[R,Y,G][j])
+		3,20:
+			for j in range(-36,40,13): line([j,34,j+6,34],"#9a4537",2)
+		4:
+			for x in ([-35,53] if on else [0,40]):
+				line([x-11,-34,x+11,-34],R,5)
+				oval(x-22,22,10,10,W)
+		5,55:
+			for j in range(-2,3): line([j*4,-6,j*4,6+j%2*4],K,2)
+		6,16,82:
+			for j in [-2,-1,1,2]: line([j*15,-47,j*23,14],"#8a353841",6)
+			line([52,40,52,82],K,3)
+			oval(52,85,7,9,Y,3)
+		7:
+			line([-65,43,65,43],K,4)
+			oval(0,60,7,6,Y,3)
+		9:
+			for j in 16: oval(cos(j*PI/8)*42,sin(j*PI/8)*39,3,3,"#fcd486")
+			if on:
+				for j in 5: oval(j*17-31,55+j%2*9,5,4,Y,2)
+		10:
+			for y in [-20,1,22]: line([-36,y+10,31,y+10],"#6994c1",3)
+		12,40:
+			for x in [-40,-20,0,20,40]: oval(x,-10,7,8,"#ff97c1")
+			line([-47,18,47,18],"#ffd698",6)
+		13:
+			oval(-7,-7,32,12,"#ffffff18")
+			for x in [60,71,82]: line([x,-24,x+3,-16],"#ffc343",4)
+		14,50:
+			for j in range(-40,44,14): line([j,34,j+8,34],W,3)
+		17:
+			line([-15,-37,0,-24,15,-37],W,4)
+			for y in [-4,10,24]: oval(0,y,3,3,K)
+		18:
+			for i in 3: oval(45+i*11,-25-i*12,4+i,4+i,W,2)
+		19:
+			line([-103,-78,103,-78],K,10)
+			for j in [-1,1]:
+				for x in [0,13]: line([j*(72+x),-64,j*(69+x),57],"#98214f67",5)
+		21:
+			line([-55,-73,-55,-42],"#bcdcea",8)
+		22:
+			if !on:
+				for j in 5: line([j*13-25,59,j*13-19,59],"#98697c",2)
+		23,24:
+			for j in 5: line([-25+j*11,-64,-25+j*11,-57],"#62214d64",3)
+		25,53:
+			oval(-23,13,13,5,"#ffffffe3",0,-.31)
+		26:
+			oval(-27,-14,7,17,"#ffffff94")
+		27:
+			for j in 6: oval(-45+j*18,1,4,4,"#286284")
+		28:
+			for x in [-55,55]: oval(x,67,6,6,W)
+		29,35,48,78:
+			line([-47,-47,-47,47],"#3c213839",5)
+		30,38,75:
+			line([-31,-51,-14,-51],"#ffffffae",4)
+		31,34,41:
+			for j in 12: line([-34+j*6,48,-34+j*6,57],K,j%3+1)
+		32:
+			oval(21,17,14,8,B,2)
+			star(21,17,6,W,5,.55,0)
+		33:
+			for j in 3: line([-44+j*7,-12,-44+j*7,3],K,3)
+		36:
+			for x in [-26,26]: line([x,-15,x-4*sign(x),41],"#ffbd67",5)
+		37:
+			for j in 3: oval(-52+j*53,-6,18,5,"#fe5352",2)
+		39:
+			line([-45,22,45,22],"#bd5a19",5)
+		42,45,46,47:
+			for x in [-1,1]: line([x*42,10,x*42,26],"#ffffff82",5)
+		43,71:
+			if !extra: line([-12,16,0,21,12,16],K,3)
+		44:
+			for y in [-19,19]: line([-80,y,80,y],"#ffffff62",2)
+		49,56:
+			for x in [-1,1]: line([x*72,49,x*103,84],K,5)
+		51,64:
+			oval(-24,-30,13,4,"#ffffffac",0,.16)
+		52:
+			oval(0,-86,8,9,Y,3)
+		54:
+			oval(-27,-32,14,7,"#ffffffbb",0,-.58)
+		57:
+			for x in [-32,31]: line([x-15,-18,x-15,12],"#ffffff80",5)
+		58,61:
+			oval(0,12,9,15,"#fffab8")
+		59:
+			oval(-46,-41,6,14,"#f1c4a5")
+		60:
+			for x in [-6,6]: line([x-6,-111,x-6,64],W,2)
+			for j in 6: line([-17,-91+j*13,5,-91+j*13],K,2)
+		62:
+			for x in [-58,-43,-28]: line([x,32,x+8,32],G,6)
+		63,69:
+			for x in [-32,3,22]: oval(x,32,4,4,"#803420")
+		65,67:
+			for x in [-32,32]: star(x,1,9,W,4,.3,0)
+		66:
+			line([-32,6,0,37,31,6],"#c9f37b",5)
+		68:
+			for x in [-43,43]: oval(x,12,7,7,B,3)
+		70,74:
+			for x in [-22,22]: oval(x,34,4,4,Y)
+		72:
+			for x in [-54,54]:
+				for y in [-75,75]: oval(x,y,4,4,W)
+		73:
+			for j in [-1,0,1]: line([25+j*10,-53,25+j*9,-8],K,2)
+		76:
+			line([7,5,35,-27],R,9)
+		77:
+			for x in [-44,44]: oval(x,-31,6,6,"#1e4b55")
+		79:
+			for x in [-78,78]:
+				for y in [-112,112]: oval(x,y,4,4,K)
+		80:
+			for x in [-37,0,37]: line([x-7,-19,x+7,-19],K,4)
+		81:
+			line([-34,6,41,6],"#c87225",4)
+			line([-38,-14,-38,14],K,4)
+		83:
+			line([80,-8,80,18],K,6)
