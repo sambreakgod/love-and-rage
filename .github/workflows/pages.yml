@@ -26,7 +26,9 @@ jobs:
           unzip Godot*.zip
           mv Godot_v4.3-stable_linux.x86_64 godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-          unzip -j Godot*.tpz 'templates/web*' -d ~/.local/share/godot/export_templates/4.3.stable
+          templates="$HOME/.local/share/godot/export_templates/4.3.stable"
+          mkdir -p "$templates"
+          unzip -j Godot*.tpz 'templates/web*' -d "$templates"
       - name: Build
         run: |
           mkdir -p build
