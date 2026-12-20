@@ -1,12 +1,28 @@
 # Last Nerve
 
-A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has 12 campaign levels, 10 personalities, 4 rooms, 36 pranks, 7 hidden combos and 10 secret weaknesses.
+A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 12 campaign levels, 10 personalities, 4 rooms, 36 pranks, 7 hidden combos and 10 secret weaknesses.
 
 ## Play
 
 Choose Play → Campaign → First offence. Select a partner, then tap sparkling objects. Try changing the TV channel and dragging the remote to the star cushion. Hold objects for about half a second for alternate pranks. Swipe across empty space or tap the arrows to change rooms. Mouse clicks and drags work too.
 
 Follow the current objective and fill the rage bar before your partner cools down. Use fewer moves for more stars. The pause button offers restart, instructions and menu access. Coins, outfits, medals, personal bests and campaign progress are local to your browser profile and site. Clearing site storage resets them.
+
+## Sneaking and counterattacks
+
+Watch the lower meter. When it says Quiet left or Quiet right, do a quiet prank on that side to attract less attention. Noisy actions and repeats raise suspicion quickly. Ring the bell to cover your next two pranks within five seconds. The bell recharges in ten seconds. Get caught and you have two seconds to tap DODGE before a flying pillow costs you 15 rage. Getting caught also costs a star, even if you dodge.
+
+Try Final whistle in Campaign. Hold the TV to spoil the score, tap it to change channel, ring the bell and drag the remote to the cushion. Each timed step gives you ten seconds. Sandbox lets you learn the gestures without penalties.
+
+| Challenge | Goal |
+| --- | --- |
+| Don't Get Caught | Perform five distinct pranks without being spotted. |
+| Couples Chaos | Take turns on one device. The faster player to reach 100% wins. |
+| Revenge | Dodge five pillows in a row. |
+| Date Night Disaster | Follow five timed steps across the house and reach 100% rage. |
+| One Last Nerve | Start at 99% and use the dialogue clue to find the final prank in three guesses. |
+
+The results card includes a Copy score button for sharing a text summary where clipboard access is allowed.
 
 ## Develop and test
 
@@ -15,6 +31,7 @@ Install the standard Godot 4.3 stable editor and its matching export templates. 
 ```sh
 godot --headless --editor --quit
 godot --headless --script tests/campaign.gd
+godot --headless --script tests/stealth.gd
 mkdir -p build
 touch build/.gdignore
 godot --headless --export-release Web build/index.html
@@ -25,6 +42,6 @@ Open the HTTP server in a WebGL 2 browser. The Web preset disables threads and n
 
 ## GitHub Pages
 
-Select GitHub Actions under Settings → Pages → Source. Push the project to main or run Publish Last Nerve manually. The workflow verifies the official Godot archives, runs the campaign test, exports the non-threaded build and deploys it to Pages. The deployment job reports the live URL.
+Select GitHub Actions under Settings → Pages → Source. Push the project to main or run Publish Last Nerve manually. The workflow verifies the official Godot archives, runs the campaign and stealth tests, exports the non-threaded build and deploys it to Pages. The deployment job reports the live URL.
 
 See [Sam's guide](docs/FOR_SAM.md) for tuning and scope. Titan One is distributed under the [SIL Open Font License](art/OFL.txt). Godot is [MIT licensed](https://godotengine.org/license/).

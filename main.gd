@@ -1,7 +1,29 @@
 extends "res://ink.gd"
 const rules=preload("res://rules.tres")
 const SAVE="user://nerve.json"
-const modes=["Campaign","Speed Rage","Sandbox","Daily Challenge"]
+const modes=["Campaign","Speed Rage","Sandbox","Daily Challenge","Don't Get Caught","Couples Chaos","Revenge","Date Night Disaster","One Last Nerve"]
+const DATE=[6,10,16,5,20]
+const PLANS={
+	2:[7,0,1], 4:[10,16,11], 5:[18,24,19]
+}
+const TITLES=["Dust tornado!","Sent off!","Duvet escape!","Going live!","Leg day!","Lag spike!","Biscuit funeral!","Astral exit!","Out of line!","Wardrobe crisis!"]
+var watch=preload("res://lookout.gd").new()
+var plan=[]
+var deadline=0.
+var search_at=0.
+var returning=false
+var patrol_x=0.
+var guard_slot=-1
+var player=1
+var first_score=0.
+var first_moves=0
+var first_caught=0
+var verdict=""
+var last_nerve=-1
+var copied=false
+var active_watch:
+	get: return mode not in [2,8]
+
 const rooms=["Living room","Kitchen","Bedroom","Bathroom"]
 const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35}
 const drops={1:3,11:1,31:5}
@@ -19,8 +41,7 @@ var moves=0
 var history=[]
 var used={}
 var goal=0
-var next_defence=10.
-var away=0.
+
 var reaction=""
 var tip=""
 var earned=0
@@ -87,38 +108,96 @@ func _process(dt):
 	if screen=="run":
 		elapsed+=dt
 		idle+=dt
-		away=max(0.,away-dt)
-		if mode!=2:
-			if idle>5: rage=max(0.,rage-dt*rules.decay)
-			if elapsed>=next_defence and rage>20:
-				defend()
+		var destination=sin(elapsed*1.45)*74
+		if watch.window>1.5: destination=-120
+		elif watch.incoming>0: destination=0.
+		elif watch.guarded>=0 and int(guard_slot/9)==location:
+			destination=clampf(space.pos(guard_slot%9).x-360,-115,115)
+		patrol_x=move_toward(patrol_x,destination,dt*165)
+		if active_watch:
+			tick_round(dt)
 		stage=clampi(ceili(rage/20)-1,0,4)
 	if screen=="boom":
 		result_time+=dt
 		if result_time>2.1: screen="win"
 	queue_redraw()
 	effects.queue_redraw()
-func defend():
-	var difficulty=level if mode==0 else 3
-	next_defence=elapsed+12-difficulty*.65
-	var action=(moves+difficulty)%4
-	if action==0:
-		rage=max(0.,rage-6)
-		reaction="Deep breaths...  -6"
-	elif action==1 and difficulty>=4:
-		away=2.5
-		reaction="Gone for a cuppa!"
-	elif action==2 and difficulty>=6:
-		rage=max(0.,rage-9)
-		reaction="Pranked YOU!  -9"
-	else:
-		reaction="Tidied up. As usual."
-		if space.changed.has(1): reaction="Found the remote!"
-		elif space.changed.has(0): reaction="Match back on!"
+func tick_round(dt):
+	if watch.window>0 and watch.window<=1.5 and !returning:
+		returning=true
+		reaction="Hang on... nobody’s there!"
+		beep(480,.12,.65)
+	if mode!=6 and search_at>0 and elapsed>=search_at and watch.window==0 and watch.incoming==0:
+		search_at=0
+		if space.changed.has(1): reaction="Found the remote! My turn."
+		elif space.changed.has(0): reaction="Match back on. Nice try!"
+		else: reaction="All tidy again. Your move."
 		space.changed.clear()
-		used.clear()
 		space.queue_redraw()
-		rage=max(0.,rage-4)
+		rage=max(0.,rage-5)
+		history.clear()
+	if idle>5 and mode!=6: rage=max(0.,rage-dt*rules.decay)
+	if deadline>0 and elapsed>deadline:
+		deadline=0
+		goal=0
+		reaction="Too slow! I fixed it."
+		history.clear()
+		space.changed.clear()
+		space.queue_redraw()
+	match watch.tick(dt):
+		"hit":
+			guard_slot=watch.guarded
+			if guard_slot in holds.values(): guard_slot=holds.find_key(guard_slot)
+			rage=max(0.,rage-15)
+			if deadline>0:
+				deadline=0
+				goal=0
+			history.clear()
+			space.changed.clear()
+			space.queue_redraw()
+			reaction="Pillow to the face!  -15"
+			tip="Guarded: "+rules.actions[watch.last][0] if watch.last>=0 else "Dodge the next pillow!"
+			beep(115,.38,.3)
+			if mode==6: lose("You got pillow-smacked!")
+		"attack":
+			reaction="Incoming pillow!"
+			beep(340,.25,2.)
+	if mode==6 and screen=="run" and watch.dodges>=5: finish()
+
+func lose(reason):
+	verdict=reason
+	screen="lost"
+
+func tactic():
+	match watch.distract():
+		"dodge":
+			reaction="Oi! Stand still!"
+			tip="Dodged! Suspicion down."
+			beep(490,.18,2.)
+		"bell":
+			returning=false
+			reaction="Who’s at the door?"
+			tip="Two safe pranks before they return!"
+			beep(720,.48,.75)
+
+func caught_in_act(id):
+	if !active_watch or mode==6: return false
+	var base=holds.find_key(id) if id in holds.values() else id
+	var off_side=abs(patrol_x)>50 and (space.pos(base%9).x-360)*patrol_x<0
+	var status=watch.attempt(id,used.get(id,0),off_side)
+	match status:
+		"incoming": reaction="Dodge the pillow!"
+		"guarded": reaction="I'm guarding that! Ring the bell."
+		"caught":
+			tip="Dodge or lose 15 rage!"
+			reaction="CAUGHT! Pillow incoming!"
+			moves+=1
+			history.clear()
+			beep(180,.46,2.)
+			if mode==4: lose("Spotted after %d tricks!"%used.size())
+		_: return false
+	return true
+
 func button(t,x,y,w,h,key,c=W,size=33):
 	box(x,y,w,h,c,min(30,h*.38),6,7)
 	if h>=80: line([x-w*.5+33,y-h*.5+12,x+w*.5-33,y-h*.5+12],"#ffffff69",5)
@@ -147,6 +226,8 @@ func show_person(p,x,y,z,female,a,rot=0.):
 	p.rotation=rot
 	p.phase=clock
 	p.girl=female
+	p.walking=screen=="run"
+	p.stride=sin(elapsed*9) if watch.window<=0 and watch.incoming<=0 else 0.
 	p.profile=persona if screen in ["select","run","boom"] else -1
 	p.mood=a
 	p.outfit=int(data.skin)
@@ -196,11 +277,14 @@ func panel():
 	var y=cy-310
 	box(cx,cy,676,756,"#fff2cd",42,7,9)
 	button("<",cx-274,y,68,64,"back",Y)
-	var titles={"modes":"Play","select":"Your partner","levels":"Campaign","pause":"Paused","win":"Meltdown!","secrets":"Weaknesses","book":"Handbook","shop":"Outfits"}
+	var titles={"modes":"Play","select":"Your partner","levels":"Campaign","pause":"Paused","lost":"Busted!","pass":"Swap turns","win":"Results","secrets":"Weaknesses","book":"Handbook","shop":"Outfits"}
 	label(titles[screen],cx-20 if screen in ["book","secrets"] else cx,y,49,R,7,3,0,334 if screen in ["book","secrets"] else 440)
 	match screen:
 		"modes":
-			for i in 4: button(modes[i],cx,y+145+i*128,533,98,"mode"+str(i),[G,Y,B,"#ff8bb5"][i],40)
+			for i in modes.size():
+				var col=cx if i==0 else cx-148+(i-1)%2*296
+				var row=y+113 if i==0 else y+220+int((i-1)/2)*108
+				button(modes[i],col,row,570 if !i else 275,83,"mode"+str(i),[G,Y,B,"#ff8bb5",W][i%5],36 if !i else 29)
 			label("Daily resets at midnight UTC",cx,y+641,24)
 		"select":
 			for i in 2:
@@ -210,8 +294,10 @@ func panel():
 				label(["Boyfriend","Girlfriend"][i],x,y+294,28)
 			var info=rules.personalities[persona]
 			label(info[0],cx,y+412,35,K,0,0,0,440)
-			label(info[1],cx,y+464,24,K,0,0,0,440)
-			if mode in [1,2]:
+			label(info[1],cx,y+457,24,K,0,0,0,440)
+			var instructions=["Ring the bell for two safe pranks","Race to 100% rage","Explore freely without suspicion","A fresh pairing every day","Five different pranks. Never get spotted!","Pass the phone. Fastest to 100% wins!","Dodge five pillows. One hit ends it!","Chain five tricks before time runs out","Find the final prank in three guesses"]
+			label(instructions[mode],cx,y+508,24,K,0,0,0,595)
+			if mode not in [0,3]:
 				label("Personality   %d / %d"%[persona+1,rules.personalities.size()],cx,y+358,23)
 				button("<",cx-266,y+427,66,75,"prev",B)
 				button(">",cx+266,y+427,66,75,"next",B)
@@ -224,19 +310,26 @@ func panel():
 				var open=i<=data.stars.size()
 				button(str(i+1)+". "+rules.levels[i][0] if open else str(i+1)+"   Locked",x,yy,276,78,"lv"+str(i) if open else "locked",G if open else "#e0ccbd",25)
 				for j in int(data.stars.get(str(i),0)): star(x-26+j*26,yy+37,14)
+		"lost","pass":
+			label(verdict,cx,y+168,34,K,0,0,0,560)
+			label("Pass to player 2" if screen=="pass" else "So close. So suspicious.",cx,y+252,28)
+			button("Player 2 ready" if screen=="pass" else "Try again",cx,y+407,480,98,"second" if screen=="pass" else "start",G)
+			button("Main menu",cx,y+555,460,80,"home")
 		"pause":
-			label("Tap sparkles or hold for tricks.",cx,y+109,27)
-			label("Swipe empty space to switch rooms.",cx,y+160,26)
-			label("Drag remote to cushion, biscuit to tea.",cx,y+210,25)
+			label("Tap, hold or drag. Swipe rooms.",cx,y+109,27)
+			label("Quiet side reduces silent prank risk.",cx,y+160,26)
+			label("Red? Dodge before the timer runs out!",cx,y+210,25)
 			button("Resume",cx,y+329,460,88,"resume",G)
 			button("Restart",cx,y+449,460,88,"start",Y)
 			button("Main menu",cx,y+569,460,88,"home")
 		"win":
-			for i in 3: star(cx+(i-1)*128,y+165,63,Y if stars>i else "#dbc7bf")
-			label("%d moves   /   %.1f seconds"%[moves,elapsed],cx,y+273,31)
+			for i in 3: star(cx+(i-1)*128,y+127,55,Y if stars>i else "#dbc7bf")
+			label(verdict,cx,y+218,31,R,0,0,0,596)
+			label("%d moves  /  %d caught  /  %.1fs"%[moves,watch.caught,elapsed],cx,y+271,28)
 			label("+%d coins    Best: %.1fs"%[earned,data.record[record_key()]],cx,y+337,31)
 			button("Next level" if mode==0 and level+1<rules.levels.size() else "Again",cx,y+467,495,102,"again",G,42)
-			button("Main menu",cx,y+598,455,81,"home")
+			button("Main menu",cx-134,y+598,245,81,"home")
+			button("Copied!" if copied else "Copy score",cx+134,y+598,245,81,"share",B)
 		"secrets":
 			button("Combos",cx+233,y,142,61,"book",B,23)
 			label("Discovered   %d / %d"%[data.secrets.size(),rules.personalities.size()],cx,y+75,25)
@@ -272,13 +365,17 @@ func game():
 	space.visible=true
 	space.position=v(25,6) if wide else v(0,223)
 	space.room=location
-	if away<=0:
-		var p=space.position+v(360+sin(clock*31)*stage*.7,307)
+	if screen=="run" or screen=="boom":
+		var stride=sin(elapsed*9)
+		var patrol=patrol_x
+		var p=space.position+v(360+patrol+sin(clock*31)*stage*.7,281-abs(stride)*8)
 		# Spring back from a prank, then settle into the idle pose.
 		var kick=sin(idle*15)*exp(-idle*5) if moves else 0.
 		var lean=(1 if moves%2 else -1)*kick*.22
-		show_person(partner,p.x,p.y-abs(kick)*38,.51,data.girl,stage,lean+sin(clock*6)*.022*stage)
+		show_person(partner,p.x,p.y-abs(kick)*38,.43,data.girl,stage,lean+sin(clock*6)*.022*stage)
 		partner.scale*=v(1-kick*.14,1+kick*.14)
+		partner.gaze=clampf(patrol_x/48,-1,1)
+		if watch.incoming>0: partner.mood=maxi(stage,3)
 	button("II",x+277,y,75,72,"pause")
 	label(rooms[location],x-54,y,45,W,8,3)
 	y+=94
@@ -287,23 +384,60 @@ func game():
 	if fill>12: box(x-306+fill/2,y,fill,52,[G,Y,"#ff8d29",R,"#f02147"][stage],21,0)
 	label(["Happy","Irritated","Frustrated","Furious","Explosive"][stage]+"   %d%%"%rage,x,y,33,W,6)
 	y+=101 if wide else 910
-	label("%s    /    %d moves    /    %.1fs"%[rules.personalities[persona][0],moves,elapsed],x,y,26)
+	var info="%s  /  %d moves  /  %.1fs"%[rules.personalities[persona][0],moves,elapsed]
 	var objective="Reach 100% rage"
-	if mode==0:
-		var lv=rules.levels[level]
-		if goal<lv[3].size(): objective=action_hint(lv[3][goal])
-		objective+="   /   3 stars in %d"%lv[4]
-	label(objective,x,y+49,29,K,0,0,0,678)
+	if mode==0: objective+="   /   %d of %d moves"%[moves,rules.levels[level][4]]
+	if goal<plan.size():
+		objective="%d/%d  "%[goal+1,plan.size()]+action_hint(plan[goal])
+		if mode==0 and level==2 and goal==2 and watch.window==0: objective="Ring bell before hiding remote"
+		if deadline>0: objective+="  %.1fs"%max(0.,deadline-elapsed)
+	if mode==4: objective="%d / 5 distinct tricks without getting caught"%used.size()
+	if mode==5: objective="Player %d    /    %.1fs    /    Race to 100%%"%[player,elapsed]
+	if mode==6: objective="%d / 5 dodged"%watch.dodges+("   /   Tap DODGE now!" if watch.incoming>0 else "   /   Next throw %.1fs"%watch.volley)
+	if mode==8: objective="%d guesses left   /   "%(3-moves)+rooms[int(last_nerve/9)]
+	if mode==1: objective="%.1fs    /    Race to 100%%"%elapsed
+	if active_watch:
+		var alert=watch.alert
+		var status="Suspicious" if alert>=49 else "Relaxed"
+		var colour=Y if alert>=49 else G
+		if abs(patrol_x)>50 and watch.guarded<0 and !watch.revenge and watch.window<=0 and watch.incoming<=0:
+			status="Quiet left" if patrol_x>0 else "Quiet right"
+		if watch.window>0:
+			status="Away  %.1fs  /  %d safe"%[watch.window,watch.cover]
+			alert=watch.window*20
+		elif watch.incoming>0:
+			colour=R
+			alert=watch.incoming*50
+			status="PILLOW!   %.1fs"%watch.incoming
+		elif mode==6: status="Get ready..."
+		else: status+="   %d%%"%alert
+		box(x,y,628,56,K)
+		if alert>3: box(x-305+alert*3.05,y,alert*6.1,42,colour,17,0)
+		label(status,x,y,28,W,5)
+	else: label(info,x,y,26,K,0,0,0,630)
+	label(objective,x,y+52,28,K,0,0,0,678)
 	if wide:
 		box(x,y+205,604,166,W,28)
-		label("Try this",x,y+168,29,R)
+		label(info,x,y+168,26,R,0,0,0,545)
 		label(tip,x,y+226,27,K,0,0,0,550)
 	else:
 		label(tip,x,y+99,24,K,0,0,0,665)
 	var yy=696 if wide else 1230
 	button("<",x-258,yy,88,68,"left")
 	button(">",x+258,yy,88,68,"right")
-	for i in rooms.size(): oval(x+(i-1.5)*42,yy,12,12,G if i==location else W,4)
+	if active_watch:
+		var text="Ring bell"
+		var colour=G
+		if watch.incoming>0:
+			text="DODGE!"
+			colour=R
+		elif mode==6: text="Wait for it..."
+		elif watch.cooldown>0:
+			text="Bell in %.1fs"%watch.cooldown
+			colour=W
+		button(text,x,yy,343,74,"tactic",colour)
+	else:
+		for i in rooms.size(): oval(x+(i-1.5)*42,yy,12,12,G if i==location else W,4)
 func overlay():
 	if screen not in ["run","boom"]: return
 	var p=space.position+v(360,53)
@@ -315,14 +449,48 @@ func overlay():
 		for i in 22:
 			var a=v(0,-1).rotated(i*TAU/22+u*2)
 			effects.draw_line(v(x,y)+a*112,v(x,y)+a*(300+50*sin(i+u*9)),Color(Y if i%2 else R),24)
-		var spin=level%2==0 if mode==0 else persona!=2
+		var spin=persona in [0,3,7,9]
 		partner.z_index=8
 		partner.show()
 		partner.position=v(x,y-55+sin(u*15)*(25 if spin else 117))
 		partner.scale=Vector2.ONE*(1+.27*sin(u*12))
 		partner.rotation=u*TAU*2 if spin else sin(u*17)*.42
+		match persona:
+			1:
+				partner.rotation=sin(u*9)*.22
+				effects.draw_rect(Rect2(x+136,y-245+sin(u*12)*30,92,142),Color(R))
+			2: partner.position.x+=sin(u*6)*147
+			3:
+				if fmod(u,.42)<.09: effects.draw_rect(Rect2(0,0,cx*2,cy*2),Color("ffffffaa"))
+			4: partner.scale.x*=1+abs(sin(u*12))*.55
+			5:
+				partner.position.x+=floor(sin(u*22)*3)*38
+				partner.rotation=0
+			6: partner.position.y=y-100+u*70
+			7: partner.position.y-=u*u*80
+			8: partner.rotation=round(sin(u*9)*2)*PI/4
+			9: partner.outfit=int(u*9)%3
 		partner.mood=4
 		return
+	if watch.guarded>=0 and int(guard_slot/9)==location:
+		var mark=space.position+space.pos(guard_slot%9)
+		effects.draw_arc(mark,66,0,TAU*watch.guard_time/5,48,Color(R),10,true)
+		effects.draw_line(mark-v(45,45),mark+v(45,45),Color(R),10,true)
+	if watch.incoming>0:
+		var center=p+v(120*sin(watch.incoming*4),260+(2-watch.incoming)*150)
+		var size=145-52*watch.incoming
+		var pillow=PackedVector2Array()
+		for corner in [v(-1,-.72),v(-.68,-.58),v(0,-.71),v(.68,-.58),v(1,-.72),v(.86,-.4),v(.94,0),v(.86,.4),v(1,.72),v(.68,.58),v(0,.71),v(-.68,.58),v(-1,.72),v(-.86,.4),v(-.94,0),v(-.86,-.4)]:
+			pillow.append(center+corner.rotated(watch.incoming*5)*size)
+		effects.draw_colored_polygon(pillow,Color("#a68aff"))
+		pillow.append(pillow[0])
+		effects.draw_polyline(pillow,Color(K),8,true)
+		for j in range(0,16,2):
+			effects.draw_line(pillow[j].lerp(center,.18),pillow[j+1].lerp(center,.18),Color(W),3,true)
+		var patch=PackedVector2Array()
+		for j in 10:
+			patch.append(center+v(0,-size*(.34 if j%2==0 else .16)).rotated(watch.incoming*5+j*PI/5))
+		effects.draw_colored_polygon(patch,Color(Y))
 	if location==3 and space.changed.has(26):
 		for i in 24:
 			var t=fmod(elapsed*.35+i*.173,1.)
@@ -349,11 +517,19 @@ func overlay():
 	effects.draw_string(font,p+v(-300,size*.34),message,HORIZONTAL_ALIGNMENT_CENTER,600,size,Color(K))
 func action_hint(id):
 	var what=rules.actions[id][0]
-	if id==1: what="Hold Remote"
+	if id==1: what="Drag remote to cushion"
+	elif id==16: what="Drag biscuit to tea"
 	elif id==34: what="Drag duck to suds"
 	elif id in holds.values(): what="Hold "+space.names[int(id/9)*7+holds.find_key(id)%9]
 	return rooms[int(id/9)]+"  /  "+what
-func start():
+func start(second_turn=false):
+	watch=preload("res://lookout.gd").new()
+	watch.revenge=mode==6
+	plan=[]
+	deadline=0.
+	copied=false
+	player=2 if second_turn else 1
+	verdict=""
 	screen="run"
 	partner.z_index=0
 	if mode==0: location=rules.levels[level][1]
@@ -362,11 +538,20 @@ func start():
 	rage=0
 	stage=0
 	elapsed=0
-	away=0
 	idle=0
 	moves=0
 	goal=0
-	next_defence=10
+	if mode==0: plan=PLANS.get(level,rules.levels[level][3])
+	if mode==7: plan=DATE
+	if mode==8:
+		rage=99
+		stage=4
+		last_nerve=rules.personalities[persona][2].pick_random()
+		location=int(last_nerve/9)
+	search_at=0.
+	patrol_x=0.
+	guard_slot=-1
+	returning=false
 	secret_used=false
 	history.clear()
 	used.clear()
@@ -374,12 +559,16 @@ func start():
 	space.queue_redraw()
 	reaction="What a lovely quiet day."
 	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds"][location]
+	if mode==8:
+		reaction=rules.personalities[persona][1]
+		tip="Clue: "+rules.actions[last_nerve][2]
+	if active_watch and !plan: tip="Amber? Ring the bell. Red? Dodge!"
+	if mode==6: tip="Tap DODGE when the pillow appears!"
+	if plan.size()>0: tip="Follow the steps above. Ring the bell for cover."
 func record_key():
 	return str(mode)+"-"+str(level if mode==0 else day if mode==3 else persona)
 func prank(i,alt):
-	if away>0:
-		reaction="Back in a tick!"
-		return
+	if mode==6 or screen!="run": return
 	var id=location*9+i
 	if alt:
 		id=holds.get(id,id)
@@ -387,6 +576,22 @@ func prank(i,alt):
 		reaction="Hands off my remote!"
 		tip="Drag remote onto cushion or hold it"
 		return
+	if mode==8:
+		moves+=1
+		if id==last_nerve:
+			rage=100
+			finish()
+		elif moves>=3: lose("It was: "+rules.actions[last_nerve][0])
+		else:
+			reaction="Nope! Try again."
+			tip=action_hint(last_nerve) if moves==2 else "Clue: "+rules.actions[last_nerve][2]
+		return
+	if mode==0 and level==2 and goal==2 and id==1 and watch.window==0:
+		reaction="I’m watching that remote!"
+		tip="Ring the bell, then hide the remote!"
+		return
+	if caught_in_act(id): return
+	if search_at==0: search_at=elapsed+maxf(7.,14.-stage*1.5)
 	var action=rules.actions[id]
 	var profile=rules.personalities[persona]
 	var weak=id in profile[2]
@@ -398,9 +603,14 @@ func prank(i,alt):
 	moves+=1
 	idle=0
 	reaction=profile[3] if weak and moves%2==0 else action[2]
-	if mode==0:
-		var objectives=rules.levels[level][3]
-		if goal<objectives.size() and id==objectives[goal]: goal+=1
+	if goal<plan.size() and id==plan[goal]:
+		goal+=1
+		if mode==7 or (mode==0 and level in PLANS):
+			deadline=elapsed+10 if goal<plan.size() else 0.
+	elif deadline>0:
+		goal=0
+		deadline=0
+		reaction="Wrong order! Start the chain again."
 	var combo_name=""
 	for j in rules.combos.size():
 		var combo=rules.combos[j]
@@ -434,13 +644,35 @@ func prank(i,alt):
 	elif id in [22,26]: beep(110,.65,.3)
 	elif id in [5,15]: beep(165,.38,3.4)
 	else: beep(220+id*20,.21,.54)
-	if rage>=100:
-		if mode==0 and goal<rules.levels[level][3].size():
+	if mode==4:
+		if used.size()>=5: finish()
+		else: rage=min(99.,rage)
+	elif rage>=100:
+		if goal<plan.size():
 			rage=99
 			tip="Finish the objective above!"
 		else: finish()
 func finish():
+	if mode==5 and player==1:
+		first_score=elapsed
+		first_moves=moves
+		first_caught=watch.caught
+		verdict="Player 1 finished in %.1fs"%elapsed
+		screen="pass"
+		return
+	verdict=TITLES[persona] if !watch.caught else "Sleeping on the sofa!"
+	if mode==5:
+		var winner="Draw!" if is_equal_approx(first_score,elapsed) else ("Player 1 wins!" if first_score<elapsed else "Player 2 wins!")
+		verdict="%s  %.2fs vs %.2fs"%[winner,first_score,elapsed]
+		if first_score<elapsed:
+			moves=first_moves
+			watch.caught=first_caught
+			elapsed=first_score
+	if mode==6: verdict="Pillow ninja!"
+	if mode==4: verdict="Perfect crime!"
 	stars=clampi(3-ceili((moves-(rules.levels[level][4] if mode==0 else 6))/2.),1,3)
+	if mode==8: stars=4-moves
+	stars=maxi(1,stars-watch.caught)
 	earned=stars*10
 	data.coins+=earned
 	if mode==0: data.stars[str(level)]=max(data.stars.get(str(level),0),stars)
@@ -452,6 +684,11 @@ func finish():
 func activate(key):
 	beep(550)
 	match key:
+		"tactic": tactic()
+		"second": start(true)
+		"share":
+			DisplayServer.clipboard_set("Last Nerve | %s | %s | %d stars | %d caught | %.1fs | https://sambreakgod.github.io/love-and-rage/"%[modes[mode],verdict,stars,watch.caught,elapsed])
+			copied=true
 		"sound":
 			data.sound=!data.sound
 			save()

@@ -34,6 +34,7 @@ jobs:
           mkdir -p build
           godot --headless --editor --quit
           godot --headless --script tests/campaign.gd
+          godot --headless --script tests/stealth.gd
           godot --headless --export-release Web build/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
