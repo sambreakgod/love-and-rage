@@ -34,6 +34,18 @@ The sparkles mark touch targets. Green dots show objects already used. Hold the 
 
 Changing rooms preserves combo history. A different prank breaks the sequence. Most campaign objectives allow intervening pranks. Final whistle, Biscuit rescue, Wake-up call, levels 13–28 and Date Night Disaster require the exact sequence with ten seconds between steps. If rage fills too soon it stops at 99 until you finish the steps.
 
+## Onboarding and saves
+
+The 13 self-paced steps in lesson.gd teach the controls with real action IDs and the same combo formula as the campaign. Practice stages suspicion, freezes the return and dodge timers, and requires the drag and hold gestures explicitly. The normal game still accepts a long press instead of a drag. coach.gd draws the gesture cues and score bursts above the room.
+
+The save remains user://nerve.json. On the Web, a synchronous copy in localStorage protects the last write while Godot flushes IndexedDB. On load the more recent copy wins. If localStorage is blocked the game still uses the file. A legacy save without a tutorial flag is treated as a returning player. The old sound flag also seeds the music preference. Skipping or finishing sets tutorial to true. Persisted motion and effects flags mean *reduce* when true. No existing rule IDs have changed.
+
+Campaign levels 1–5 add five down to one extra rage per prank, relax suspicion, disable automatic cooling and tidying, and allow two extra moves for three stars. The original timed chains and cover requirements still apply. Hints begin immediately on those levels. In later levels the game points out unfamiliar drags and holds and gives a specific suggestion after 15 seconds without progress.
+
+## Art and audio
+
+The original AI-generated title illustration and three four-room texture sheets are in art/. Godot imports the artwork with lossy compression. The same quadrants provide level previews. The props, characters, speech and effects use Godot drawing commands. Keep the seven target centres per scene in room.gd aligned with the illustrations. sound.gd synthesises the music loop, pitch-changing voice reactions and short effects locally.
+
 ## Tuning
 
 Edit rules.tres with Godot closed or use the Inspector. The rules.gd resource defines the following arrays. IDs start at zero and saved data uses their positions, so append content or migrate saves before reordering.
@@ -51,7 +63,7 @@ This beta includes four household rooms, a supermarket, a restaurant, an airport
 
 ## Personality secrets
 
-Choose Speed Rage or Sandbox to cycle through all ten personalities. Each partner wears a profile accessory drawn in partner.gd. Profiles are available immediately. The campaign keeps its original three assigned profiles so existing levels retain their difficulty.
+Choose Speed Rage or Sandbox to cycle through all ten personalities. Each partner wears a profile accessory drawn in partner.gd. Profiles are available immediately. The campaign uses the profile assigned to each level in rules.tres.
 
 Open Handbook → Secrets to see the first prank of each pair. Complete both pranks in order with the matching personality to earn 20 bonus rage once per round. The first discovery adds ten coins and permanently reveals the second action in that browser. For example, choose Gamer, tap the stereo and hide the remote. Change secret_bonus in rules.gd to adjust the reward. Preserve profile array order because it identifies saved discoveries, personal bests and accessories.
 
