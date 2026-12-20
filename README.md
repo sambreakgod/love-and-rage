@@ -1,6 +1,6 @@
 # Last Nerve
 
-A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 16 campaign levels, 10 personalities, 6 locations, 54 pranks, 11 hidden combos and 10 secret weaknesses.
+A touch-first relationship comedy puzzle game by BreakGod Studios. This Godot 4.3 beta has nine modes, 20 campaign levels, 10 personalities, 8 locations, 72 pranks, 15 hidden combos and 10 secret weaknesses.
 
 ## Play
 
@@ -13,6 +13,12 @@ Follow the current objective and fill the rage bar before your partner cools dow
 Choose Play → Campaign → Outings → Try in Sandbox to visit the supermarket anytime. Tap the shopping list, then drag the cereal box to the trolley. Go right to the restaurant, read the menu and drag the chips to the burger. The Handbook has an Outings page for all four new combos.
 
 Finish level 12 to unlock the first outing in Campaign. On levels 13 and 15, distract your partner before attempting the second step. Use Call aisle 3 at the supermarket or Call waiter at the restaurant. The distraction covers two pranks within five seconds. Each correct step gives you ten seconds to complete the next one.
+
+## Holiday
+
+Choose Play → Campaign and use the top-right chapter button until you see Airport / Holiday resort. Select Try in Sandbox to explore both immediately. Tap the suitcase and drag Keith the garden gnome onto it. Go right to the resort to find him on the beach. Tap the juice and drag the parasol over it.
+
+Campaign levels 17–20 unlock in order after level 16. Gate call distracts your partner at the airport. Ice cream! gives you cover at the resort. In the finale, move from airport to beach within ten seconds of packing Keith.
 
 ## Sneaking and counterattacks
 

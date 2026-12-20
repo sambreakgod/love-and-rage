@@ -24,13 +24,17 @@ var copied=false
 var active_watch:
 	get: return mode not in [2,8]
 
-const rooms=["Living room","Kitchen","Bedroom","Bathroom","Supermarket","Restaurant"]
-var outings=false
-const DISTRACTIONS=["Ring bell","Ring bell","Ring bell","Ring bell","Call aisle 3","Call waiter"]
-const SNEAK_STEPS={2:1,12:43,14:52}
+const rooms=["Living room","Kitchen","Bedroom","Bathroom","Supermarket","Restaurant","Airport","Holiday resort"]
+const CHAPTERS=["Home","Outings","Holiday"]
+const LEVEL_START=[0,12,16]
+const MEDAL_START=[0,7,11]
+var chapter=0
+var packed=false
+const DISTRACTIONS=["Ring bell","Ring bell","Ring bell","Ring bell","Call aisle 3","Call waiter","Gate call","Ice cream!"]
+const SNEAK_STEPS={2:1,12:43,14:52,16:61,18:70}
 var sandbox_start=0
-const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35,37:43,40:44,46:52,48:53}
-const drops={1:3,11:1,31:5,37:0,40:2,46:2,48:5}
+const holds={0:7,2:8,11:16,12:17,19:25,22:26,31:34,33:35,37:43,40:44,46:52,48:53,55:61,57:62,64:70,66:71}
+const drops={1:3,11:1,31:5,37:0,40:2,46:2,48:5,55:0,57:5,64:0,66:2}
 var secret_used=false
 var data={"secrets":[],"coins":0,"stars":{},"found":[],"skins":[0],"skin":0,"sound":true,"girl":false,"record":{}}
 var screen="home"
@@ -180,7 +184,7 @@ func tactic():
 			beep(490,.18,2.)
 		"bell":
 			returning=false
-			reaction="Free samples? Where?!" if location==4 else "We didn’t order that!" if location==5 else "Who’s at the door?"
+			reaction={4:"Free samples? Where?!",5:"We didn’t order that!",6:"Is that our flight?!",7:"Two scoops, please!"}.get(location,"Who’s at the door?")
 			tip="Two safe pranks before they return!"
 			beep(720,.48,.75)
 
@@ -308,17 +312,17 @@ func panel():
 			else: label(rooms[location]+"  /  "+("Daily" if mode==3 else rules.levels[level][0]),cx,y+358,24)
 			button("Start",cx,y+585,480,100,"start",G,48)
 		"levels":
-			button("Home" if outings else "Outings",cx+233,y,150,61,"places",B,23)
-			var start_index=12 if outings else 0
-			for i in range(start_index,12 if !outings else rules.levels.size()):
+			button(CHAPTERS[(chapter+1)%CHAPTERS.size()],cx+233,y,150,61,"places",B,23)
+			var start_index=LEVEL_START[chapter]
+			for i in range(start_index,LEVEL_START[chapter+1] if chapter+1<LEVEL_START.size() else rules.levels.size()):
 				var x=cx-147+i%2*294
 				var yy=y+111+int((i-start_index)/2)*99
 				var open=i<=data.stars.size()
 				button(str(i+1)+". "+rules.levels[i][0] if open else str(i+1)+"   Locked",x,yy,276,78,"lv"+str(i) if open else "locked",G if open else "#e0ccbd",25)
 				for j in int(data.stars.get(str(i),0)): star(x-26+j*26,yy+37,14)
-			if outings:
-				label("Supermarket   /   Restaurant",cx,y+342,31)
-				label("Finish level 12 to unlock outings." if data.stars.size()<12 else "Complete the timed prank chains!",cx,y+405,25)
+			if chapter>0:
+				label("Airport   /   Holiday resort" if chapter==2 else "Supermarket   /   Restaurant",cx,y+342,31)
+				label("Finish level %d to unlock %s."%[start_index,CHAPTERS[chapter]] if data.stars.size()<start_index else "Complete the timed prank chains!",cx,y+405,25)
 				button("Try in Sandbox",cx,y+545,444,88,"outing_demo",G)
 		"lost","pass":
 			label(verdict,cx,y+168,34,K,0,0,0,560)
@@ -355,9 +359,9 @@ func panel():
 		"book":
 			button("Secrets",cx+233,y,142,61,"secrets",B,23)
 			label("Medals   %d / %d"%[data.found.size(),rules.combos.size()],cx-111,y+79,26)
-			button("Home" if outings else "Outings",cx+190,y+79,169,54,"places",Y,22)
-			var start_index=7 if outings else 0
-			for i in range(start_index,rules.combos.size() if outings else 7):
+			button(CHAPTERS[(chapter+1)%CHAPTERS.size()],cx+190,y+79,169,54,"places",Y,22)
+			var start_index=MEDAL_START[chapter]
+			for i in range(start_index,MEDAL_START[chapter+1] if chapter+1<MEDAL_START.size() else rules.combos.size()):
 				var combo=rules.combos[i]
 				var found=i in data.found
 				star(cx-260,y+146+(i-start_index)*78,30,Y if found else "#d6bfae")
@@ -377,6 +381,7 @@ func game():
 	space.visible=true
 	space.position=v(25,6) if wide else v(0,223)
 	space.room=location
+	space.packed=packed
 	if screen=="run" or screen=="boom":
 		var stride=sin(elapsed*9)
 		var patrol=patrol_x
@@ -537,12 +542,17 @@ func action_hint(id):
 	elif id==44: what="Drag banana to scanner"
 	elif id==52: what="Drag chips to burger"
 	elif id==53: what="Drag phone to cake"
+	elif id==61: what="Drag gnome to suitcase"
+	elif id==62: what="Drag pillow to seat"
+	elif id==70: what="Drag towel to sunbed"
+	elif id==71: what="Drag parasol to juice"
 	elif id in holds.values(): what="Hold "+space.names[int(id/9)*7+holds.find_key(id)%9]
 	return rooms[int(id/9)]+"  /  "+what
 func start(second_turn=false):
 	watch=preload("res://lookout.gd").new()
 	watch.revenge=mode==6
 	plan=[]
+	packed=false
 	deadline=0.
 	copied=false
 	player=2 if second_turn else 1
@@ -576,7 +586,7 @@ func start(second_turn=false):
 	space.changed.clear()
 	space.queue_redraw()
 	reaction="What a lovely quiet day."
-	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds","Bin list, then drag cereal to trolley","Tap menu, then drag chips to burger"][location]
+	tip=["Tap TV, then drag remote to cushion","Make tea, then drag biscuit to cup","Tap duvet, then tap alarm","Add suds, then drag duck to suds","Bin list, then drag cereal to trolley","Tap menu, then drag chips to burger","Tap case, then drag gnome to it","Tap sunbed, then drag towel to it"][location]
 	if mode==8:
 		reaction=rules.personalities[persona][1]
 		tip="Clue: "+rules.actions[last_nerve][2]
@@ -616,6 +626,7 @@ func prank(i,alt):
 	var gain=int((action[1]+(8 if weak else 0))/(1+used.get(id,0)*1.5))
 	used[id]=used.get(id,0)+1
 	history.append(id)
+	if id==61: packed=true
 	space.changed[location*7+i]=id
 	space.queue_redraw()
 	moves+=1
@@ -648,6 +659,7 @@ func prank(i,alt):
 			data.coins+=10
 			save()
 	tip=(combo_name if combo_name else action[0])+"   +%d rage"%gain
+	if mode==0 and level==19 and goal==2: tip="Keith is packed! Swipe left to the resort."
 	if gain<9: tip+="   /   Mix it up!"
 	if secret:
 		reaction=profile[5]
@@ -658,10 +670,10 @@ func prank(i,alt):
 	stage=clampi(ceili(rage/20)-1,0,4)
 	if combo_name or secret: beep(390,.33,3.)
 	elif id in [38,44,49]: beep(1030,.15,1.04)
-	elif id in [31,34]: beep(1250,.24,.32)
+	elif id in [31,34,67,68]: beep(1250,.24,.32)
 	elif id in [19,25]: beep(760,.45,.22)
 	elif id in [22,26]: beep(110,.65,.3)
-	elif id in [5,15]: beep(165,.38,3.4)
+	elif id in [5,15,69]: beep(165,.38,3.4)
 	else: beep(220+id*20,.21,.54)
 	if mode==4:
 		if used.size()>=5: finish()
@@ -703,10 +715,10 @@ func finish():
 func activate(key):
 	beep(550)
 	match key:
-		"places": outings=!outings
+		"places": chapter=(chapter+1)%CHAPTERS.size()
 		"outing_demo":
 			mode=2
-			sandbox_start=4
+			sandbox_start=6 if chapter==2 else 4
 			start()
 		"tactic": tactic()
 		"second": start(true)
@@ -729,14 +741,17 @@ func activate(key):
 		"left","right":
 			location=posmod(location+(1 if key=="right" else -1),rooms.size())
 			space.queue_redraw()
-			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll","Tap scanner, then drag banana to it","Tap phone, then drag it to cake"][location]
+			tip=["Hold TV to spoil the score","Hold biscuit to dunk","Hold alarm for a flock","Lift the seat, then use the last roll","Tap scanner, then drag banana to it","Tap phone, then drag it to cake","Tap seat, then drag pillow to it","Tap juice, then drag parasol to it"][location]
 		"locked": pass
 		_:
 			var n=key.trim_prefix("lv").to_int() if key.begins_with("lv") else key.right(1).to_int()
 			if key.begins_with("mode"):
 				mode=n
 				sandbox_start=0
-				outings=mode==0 and data.stars.size()>=12
+				chapter=0
+				if mode==0:
+					for i in LEVEL_START.size():
+						if data.stars.size()>=LEVEL_START[i]: chapter=i
 				screen="levels" if !mode else "select"
 				if mode==3:
 					location=day%rooms.size()
