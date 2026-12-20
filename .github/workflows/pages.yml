@@ -1,0 +1,40 @@
+name: Publish Last Nerve
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.3 and Web templates
+        run: |
+          cd "$RUNNER_TEMP"
+          for file in Godot_v4.3-stable_linux.x86_64.zip Godot_v4.3-stable_export_templates.tpz SHA512-SUMS.txt; do
+            curl -fsSLO "https://github.com/godotengine/godot/releases/download/4.3-stable/$file"
+          done
+          grep -E 'stable_(linux.x86_64.zip|export_templates.tpz)$' SHA512-SUMS.txt | sha512sum -c -
+          unzip Godot*.zip
+          mv Godot_v4.3-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          unzip -j Godot*.tpz 'templates/web*' -d ~/.local/share/godot/export_templates/4.3.stable
+      - name: Build
+        run: |
+          mkdir -p build
+          godot --headless --editor --quit
+          godot --headless --script tests/campaign.gd
+          godot --headless --export-release Web build/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+      - uses: actions/deploy-pages@v4
+        id: publish

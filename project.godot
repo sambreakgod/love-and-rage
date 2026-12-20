@@ -1,0 +1,15 @@
+config_version=5
+[application]
+config/name="Last Nerve"
+run/main_scene="res://main.tscn"
+boot_splash/bg_color=Color(1,0.73,0.13,1)
+boot_splash/show_image=false
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/handheld/orientation=6
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
