@@ -37,6 +37,7 @@ jobs:
           godot --headless --script tests/stealth.gd
           godot --headless --script tests/tutorial.gd
           godot --headless --export-release Web build/index.html
+          python3 tools/saturday.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build
