@@ -49,10 +49,13 @@ func _draw():
 		var x=i*58
 		oval(x,16,43,44,"#ffffff",6)
 		if girl: line([i*98,5,i*115,-6,i*100,12,i*118,8],K,5)
-		var pupil=x-i*13+8
+		var pupil=x-i*13+8+sin(phase*2)*4
 		oval(pupil,17,17-a*1.6,23-a*2,K)
 		oval(pupil+4,10,5,6,W)
-		var tilt=a*6-5
+		if fmod(phase,3.4)<.14 and a<4:
+			oval(x,16,44,45,skin)
+			line([x-34,14,x,21,x+34,14],K,7)
+		var tilt=a*6-5+sin(phase*4)*2
 		line([i*13,-24+tilt,i*91,-26-tilt],K,16)
 		if a>=3:
 			line([i*5,-40,i*9,-54,i*23,-57],K,4)
@@ -80,4 +83,4 @@ func _draw():
 			oval(x-i*24,y+9,26,16,skin,5,i*.6)
 	if a>=3:
 		for j in 3:
-			oval(179+j*15,-45-j*21+f*6,11+j*6,11+j*6,W,4)
+			oval(179+j*15+sin(phase*7+j)*5,-45-j*21+sin(phase*8-j)*10,11+j*6,11+j*6,W,4)

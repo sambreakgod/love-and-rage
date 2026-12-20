@@ -3,12 +3,13 @@
 [resource]
 script=ExtResource("1")
 personalities = [
-["Clean Freak","Mess is a crime", [3,4,9,12,13,21], "I JUST tidied that!"],
-["Football Fanatic","Match day is sacred", [0,1,5,7,10,20], "That's a straight red!"],
-["Sleepyhead","Silence is golden", [2,5,6,15,18,19], "I was mid-dream!"]]
+["Clean Freak","Mess is a crime", [3,4,9,12,13,21,27,28,29,30], "I JUST tidied that!"],
+["Football Fanatic","Match day is sacred", [0,1,5,7,10,20,31,34], "That's a straight red!"],
+["Sleepyhead","Silence is golden", [2,5,6,15,18,19,33,35], "I was mid-dream!"]]
 actions = [
 ["Change channel",16,"That was the final!"],["Hide remote",18,"Check the sofa. Again."],["Crunch loudly",13,"Chew in lowercase!"],["Move cushion",14,"It's north-facing now."],["Scatter socks",17,"They can walk now."],["Play bad music",16,"Is that a kazoo?"],["Flash lamp",12,"Indoor lightning?"],["Spoil the score",19,"You absolute VAR!"],["Chew on repeat",20,"In surround sound?!"],
 ["Open cupboard",14,"Mind my forehead!"],["Make weak tea",16,"That's beige water."],["Eat last biscuit",17,"I saved that one!"],["Abandon dishes",16,"The sink is RIGHT THERE."],["Chill empty carton",15,"A pint of fresh air."],["Ketchup on cake",18,"Bake Off is cancelled."],["Bang pans",15,"Big Ben, is that you?"],["Dunk to disaster",19,"Biscuit soup. Lovely."],["Stack plates badly",18,"Structural nightmare."],
-["Steal duvet",18,"My toes are outside!"],["Goose alarm",18,"HONK off!"],["Lights on",14,"Is it July already?"],["Scatter clothes",15,"A floordrobe!"],["Snore loudly",16,"Start the tractor!"],["Open curtains",14,"The sun! It burns!"],["Pillow plunder",17,"That's my good side."],["Alarm on loop",21,"A whole flock?!"],["Fake sleep",16,"I can see you smiling."]]
-combos = [["Match Day Madness",[0,1]],["Domestic Disaster",[4,9,12]],["Tea Travesty",[10,16]],["Sleep Saboteur",[18,19]],["Midnight Disco",[20,5]]]
-levels = [["First offence",0,0,[],7],["Kitchen crimes",1,0,[9],7],["Final whistle",0,1,[0,1],6],["Pillow fight",2,2,[18],6],["Biscuit rescue",1,0,[10,16],6],["Wake-up call",2,2,[18,19],5],["Laundry day",0,0,[4,9,12],6],["After hours",2,2,[20,5],5],["Extra time",0,1,[0,1,10,16],5],["Last nerve",2,2,[18,19,4,9,12],5]]
+["Steal duvet",18,"My toes are outside!"],["Goose alarm",18,"HONK off!"],["Lights on",14,"Is it July already?"],["Scatter clothes",15,"A floordrobe!"],["Snore loudly",16,"Start the tractor!"],["Open curtains",14,"The sun! It burns!"],["Pillow plunder",17,"That's my good side."],["Alarm on loop",21,"A whole flock?!"],["Fake sleep",16,"I can see you smiling."],
+["Leave seat up",15,"A throne for whom?"],["Use last roll",16,"Not even one square?!"],["Drop towel",16,"The floor has a towel now."],["Squash toothpaste",14,"From the MIDDLE?!"],["Squeak duck",15,"That duck has opinions."],["Overfill bath",16,"Foam in my slippers!"],["Run shower",14,"Lovely. Indoor rain."],["Duck regatta",21,"He's got no licence!"],["Shower karaoke",19,"Even the tiles are crying."]]
+combos = [["Match Day Madness",[0,1]],["Domestic Disaster",[4,9,12]],["Tea Travesty",[10,16]],["Sleep Saboteur",[18,19]],["Midnight Disco",[20,5]],["Royal Flush",[27,28]],["Bubble Trouble",[32,34]]]
+levels = [["First offence",0,0,[],7],["Kitchen crimes",1,0,[9],7],["Final whistle",0,1,[0,1],6],["Pillow fight",2,2,[18],6],["Biscuit rescue",1,0,[10,16],6],["Wake-up call",2,2,[18,19],5],["Laundry day",0,0,[4,9,12],6],["After hours",2,2,[20,5],5],["Extra time",0,1,[0,1,10,16],5],["Last nerve",2,2,[18,19,4,9,12],5],["Royal flush",3,0,[27,28,29],5],["Quack attack",3,1,[32,34,33,35],5]]
